@@ -39,7 +39,7 @@ flowchart LR
 | D-05 | How the game ends | (a) fixed depth goal: recover the Core Shard, then optionally continue; (b) endless; (c) both, with endless as a later mode | (a) | A finite goal makes the game finishable (design pillar 4) and testable (PT-05) | M4 |
 | D-06 | Art approach | (a) colored rectangles until M5, then a CC0 or original tileset; (b) hand-drawn pixel art from the start; (c) pay for an asset pack | (a) | Keeps M1 to M4 focused on mechanics; free assets satisfy NFR-LIC-01 | M5 |
 | D-07 | Penalty for destruction | (a) lose cargo and 10 percent of cash; (b) lose cargo only; (c) lose all cash | (a) | Meaningful but not punishing; consistent with FR-ECO-07 and `04` section 7 | M3 |
-| D-08 | Mobile and touch | (a) out of scope for v1; (b) include touch controls in v1 | (a) | Keyboard is a Must; touch is a large separate effort (FR-INP-04 stays Could) | M6 |
+| D-08 | Mobile and touch | (a) out of scope for v1; (b) include touch controls in v1 | (b), chosen 2026-12-14 | Ej asked for phone play. Touch buttons press the same keys as the keyboard, so the effort stayed small (G-36) | ✅ |
 | D-09 | World size | (a) 64 by 410 tiles; (b) larger; (c) smaller | (a) | About 26,000 tiles gives a 60 to 90 minute run (PT-05), a few kilobytes per save, and no performance concern | M2 |
 | D-10 | Language | (a) JavaScript now, TypeScript later if wanted; (b) TypeScript from the start | (a) | TypeScript needs a build step (conflicts with TC-03) and adds learning load in the first weeks | M0 |
 

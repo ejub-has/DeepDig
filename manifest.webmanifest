@@ -1,0 +1,12 @@
+{
+  "name": "Deep Dig",
+  "short_name": "Deep Dig",
+  "description": "Dig down, collect ore, get back before the fuel runs out.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0b0f",
+  "theme_color": "#0a0b0f",
+  "icons": [{ "src": "assets/images/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

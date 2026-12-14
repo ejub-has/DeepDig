@@ -153,7 +153,9 @@ function toState(s) {
     cash: s.cash,
     upgrades: pick(s.upgrades, TRACKS),
     stats: { ...pick(s.stats, ['maxDepth', 'cashEarned', 'timePlayed', 'rescues', 'destructions', 'blocksMined']), ore: pick(s.stats.ore, ORE_KEYS) },
-    flags: { hints: pick(s.flags.hints, ['dig', 'sell', 'fuel']), endingReached: s.flags.endingReached, coreRecovered: s.flags.coreRecovered },
+    flags: { hints: pick(s.flags.hints, ['dig', 'sell', 'fuel']), endingReached: s.flags.endingReached, coreRecovered: s.flags.coreRecovered,
+      // Added in v0.7; older saves leave it out and the sim works it out from maxDepth.
+      ...(isInt(s.flags.layerSeen, -1, 9) ? { layerSeen: s.flags.layerSeen } : {}) },
     perks: { ...s.perks },
     relics: { ...s.relics },
     items: pick(s.items, ITEM_KEYS),

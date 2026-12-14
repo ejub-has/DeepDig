@@ -4,6 +4,18 @@ import { h, ghost } from './dom.js';
 import { CONTROLS } from './text.js';
 import { ORES, ORE_KEYS } from '../data/ores.js';
 
+/** A row of choice buttons; the chosen one is marked and the change applies at once. */
+function choices(options, current, onPick) {
+  const buttons = options.map(([value, label]) => h(`button.choice${value === current ? '.on' : ''}`, {
+    type: 'button', 'aria-pressed': String(value === current),
+    onclick: () => {
+      for (const b of buttons) { const on = b === buttons[options.findIndex(([v]) => v === value)]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      onPick(value);
+    },
+  }, label));
+  return h('div.choices', {}, ...buttons);
+}
+
 function field(label, control) {
   return h('label.field', {}, h('span', {}, label), control);
 }
@@ -18,6 +30,14 @@ export function settingsPanel(session, onBack) {
       field('Master volume', h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(s.volume),
         oninput: (e) => session.updateSettings({ volume: Number(e.target.value) }) })),
       field('Mute', toggle('muted')),
+      field('Music', choices([['both', 'Both'], ['anthem', 'Anthem'], ['orerush', 'Ore Rush'], ['off', 'Off']], s.music,
+        (v) => session.updateSettings({ music: v }))),
+      field('Music volume', h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(s.musicVolume),
+        oninput: (e) => session.updateSettings({ musicVolume: Number(e.target.value) }) })),
+      field('Touch controls', choices([['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], s.touch,
+        (v) => session.updateSettings({ touch: v }))),
+      field('Interface size', choices([['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']], s.uiScale,
+        (v) => session.updateSettings({ uiScale: v }))),
       field('Screen shake', toggle('shake')),
       field('Show FPS', toggle('showFps')),
       field('First-time hints', toggle('hints'))),

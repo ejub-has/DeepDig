@@ -149,3 +149,5 @@ flowchart TD
 | 0.1 | 2026-12-14 | First draft of all eight files |
 | 0.2 | 2026-12-14 | Decisions D-01 to D-10 taken (log in `07`); build started in `app/` |
 | 0.3 | 2026-12-14 | Expansion v1.1 from Ej's list: perks, quotas, relics, pod looks, biomes, heat, secrets, consumables, elevators, save v2 (`02` expansion section, `04` sections 11 to 16) |
+| 0.4 | 2026-12-14 | Batch 2 from Ej: side-dig fix for Wide Bit, first-visit layer banners with a HUD layer strip, interface size, two music themes, live HUD behind the shop (`02` batch 2 section) |
+| 0.5 | 2026-12-14 | Music restyled as mining anthems; touch controls and phone layout (FR-INP-04 raised to Should, D-08 resolved) |

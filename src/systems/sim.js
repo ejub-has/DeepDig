@@ -145,8 +145,9 @@ function handleDig(state, world, input, stats, md, h, emit) {
   const before = state.stats.blocksMined;
   const results = [harvest(world, state, dig.c, dig.r, stats.cargoMax, md)];
   if (md.wide) {
-    // Wide Bit (FR-PRK-03): plain rock on both sides across the dig direction goes too.
-    const side = dig.dir === 'down' ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]];
+    // Wide Bit (FR-PRK-03): digging down also clears plain rock left and right; digging sideways
+    // clears only the block above, never the one below, so the floor stays put (G-30).
+    const side = dig.dir === 'down' ? [[-1, 0], [1, 0]] : [[0, -1]];
     for (const [dc, dr] of side) {
       const c = dig.c + dc, r = dig.r + dr;
       if (PLAIN.has(world.get(c, r)) && drillCan(world, c, r, stats.drillTier)) {
@@ -167,7 +168,11 @@ function trackProgress(state, stats, h, emit) {
   const layer = layerIndexAt(Math.floor(depth));
   if (layer !== rt.layer) {
     rt.layer = layer;
-    if (layer >= 0) emit('layer-entered', { index: layer, name: LAYERS[layer].name });
+    // A layer is announced with banner and sound only the first time it is reached (FR-UI-10, G-31).
+    const seen = state.flags.layerSeen ?? (state.stats.maxDepth > 0 ? layerIndexAt(state.stats.maxDepth) - 1 : -1);
+    const first = layer > seen;
+    if (first || state.flags.layerSeen === undefined) state.flags.layerSeen = Math.max(seen, layer);
+    if (layer >= 0) emit('layer-entered', { index: layer, name: LAYERS[layer].name, first });
   }
 
   const share = pod.fuel / stats.fuelMax;
