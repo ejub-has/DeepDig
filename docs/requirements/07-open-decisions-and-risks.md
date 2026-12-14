@@ -73,3 +73,6 @@ flowchart LR
 | Date | Decision | Choice | Notes |
 |------|----------|--------|-------|
 | 2026-12-14 | All | ⏳ Pending | Draft v0.1 issued |
+| 2026-12-14 | D-01, D-02, D-03, D-05, D-07, D-08, D-09, D-10 | ✅ Recommended default | Owner asked for no further input; defaults took effect before M1. D-02 pinned to Phaser 4.3.0 |
+| 2026-12-14 | D-04 | ⚠️ (b) own grid collision | Keeps collision testable without the framework (NFR-MNT-02). Reasons in `app/docs/decisions.md` |
+| 2026-12-14 | D-06 | ⚠️ Original art drawn in code | No asset licensing risk; differs from TC-18 PNG files. Reasons in `app/docs/decisions.md` |

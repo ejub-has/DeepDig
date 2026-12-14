@@ -4,10 +4,10 @@
 
 | | |
 |:--|:--|
-| **Status** | ⏳ Draft v0.1, 2026-12-14. Awaiting approval of the open decisions in `07-open-decisions-and-risks.md`. |
+| **Status** | ✅ Approved v0.2, 2026-12-14. Decisions recorded in `07` and `app/docs/decisions.md`. |
 | **Owner** | Ejub (product owner, developer, designer) |
 | **Product** | single-player 2D side-scrolling mining game that runs in a web browser and is shared by link (GitHub Pages) |
-| **Scope of this set** | requirements only. No game code exists yet. |
+| **Scope of this set** | requirements. The game code lives in `app/`. |
 
 ## Contents
 
@@ -147,3 +147,4 @@ flowchart TD
 | Version | Date | Change |
 |:-------:|------|--------|
 | 0.1 | 2026-12-14 | First draft of all eight files |
+| 0.2 | 2026-12-14 | Decisions D-01 to D-10 taken (log in `07`); build started in `app/` |
