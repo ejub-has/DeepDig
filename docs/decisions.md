@@ -50,7 +50,7 @@ flowchart LR
 | G-09 | Can the player dig under the shop? | No: the landing pad (columns 9 to 18 at ground level) is bedrock, and columns 0 and 63 are bedrock walls | The shop always has a floor; edges are visible. |
 | G-10 | Keyboard handling | Own held-key module (`src/systems/input.js`), Phaser keyboard and audio turned off | One place for key state; most recent direction wins (FR-INP-02); keys are released when the tab loses focus. |
 | G-11 | Boulders (FR-HAZ-03, Should) | Not built | Second on the cut line in `06`. Tile ID 13 is reserved. |
-| G-12 ⚠️ | Hosting (NFR-HOST-01/02, TC-19/20) | Code lives in `/mnt/project-files/app/` with a local Git history and tags; no GitHub repository yet | No repository was attached to this project. Pushing this folder to a GitHub repository and turning on Pages (branch `main`, root) makes it live; `.nojekyll` is included. |
+| G-12 | Hosting (NFR-HOST-01/02, TC-19/20) | Public repository `ejub-has/DeepDig`, GitHub Pages from branch `main`, root, at https://ejub-has.github.io/DeepDig/ (2026-12-14) | Free for public repositories, no build step, and Ej can turn it on or off in Settings → Pages (steps in the README). |
 | G-13 | Gas pocket hardness in the mixed layer 4 | Uses stone | The layer is mostly stone at its top. |
 | G-14 | Hints | Three hints (dig, sell, fuel), each once per save; can be turned off in Settings or on the hint card | FR-UI-07 and SC-01. |
 | G-15 | Smallest text | 16 px everywhere in the UI | NFR-ACC-03 at 1080p. |

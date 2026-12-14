@@ -9,7 +9,11 @@
 | **Tests** | `npm test`: 51 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
 
-## Run it
+## Play it
+
+**Online:** https://ejub-has.github.io/DeepDig/ (free GitHub Pages hosting; see [Hosting](#hosting-on-github-pages) to turn it on or off).
+
+## Run it locally
 
 > [!WARNING]
 > Opening `index.html` straight from disk does not work: browsers block module imports from `file:` addresses (TC-04). Use a local server.
@@ -79,16 +83,37 @@ flowchart LR
 
 | Milestone | Result | Status |
 |:---------:|--------|:------:|
-| M0 | Layout, pinned framework, raw loop | ✅ (no live URL yet, see G-12) |
+| M0 | Layout, pinned framework, raw loop | ✅ |
 | M1 | Tile world, movement, collision, camera | ✅ |
 | M2 | Seeded world, digging, fuel, HUD | ✅ |
 | M3 | Shop, rescue, destruction, low-fuel warnings | ✅ |
 | M4 | Six layers, lava, gas, caves, Core Shard ending | ✅ boulders cut (G-11) |
 | M5 | Save and load, menus, settings, sound, hints, stats, credits | ✅ |
-| M6 | Playtests, browser matrix, public URL, v1.0 tag | ⏳ needs people and a repository |
+| M6 | Playtests, browser matrix, public URL, v1.0 tag | 🔄 public URL on GitHub Pages; playtests and browser matrix still need people |
 
 Decisions behind all of this are in [`docs/decisions.md`](docs/decisions.md).
 
-## Deploy
+## Hosting on GitHub Pages
 
-Push this folder to a GitHub repository, then turn on **Settings → Pages → Deploy from branch → `main` / root**. No build step; `.nojekyll` makes Pages serve every file as is.
+The game is a plain static site (no build step), so GitHub Pages hosts it **for free** from this public repository. `.nojekyll` makes Pages serve every file as is.
+
+**Live address:** https://ejub-has.github.io/DeepDig/
+
+### Turn it on
+1. Open the repository's **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Pick branch **`main`** and folder **`/ (root)`**, then **Save**.
+4. Wait about a minute; the address above appears at the top of the Pages screen.
+
+Every push or merge to `main` republishes the site automatically.
+
+### Take it down
+1. Open **Settings → Pages**.
+2. Click **Unpublish site** (or set **Source** back to **None**).
+
+The site goes offline within a few minutes. Your code, history and saves on this repository are untouched, and you can turn it back on at any time with the steps above.
+
+> [!NOTE]
+> Free Pages hosting needs the repository to stay **public**. Making it private on a free plan turns the site off.
+
+Players' progress lives in their own browser (localStorage), so taking the site down and back up doesn't erase anyone's save on the same address.
