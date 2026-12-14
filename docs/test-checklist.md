@@ -97,6 +97,6 @@
 | NFR-MNT-03 | Tunable numbers only in `src/data/` | ✅ |
 | NFR-MNT-04 | Every file starts with its job; comments say why | ✅ |
 | NFR-TST-01 | This checklist exists | ✅ |
-| NFR-HOST-01/02 | Live on GitHub Pages from one push | 🔄 Pages set to `main` / root; live once this branch is merged (G-12) |
+| NFR-HOST-01/02 | Live on GitHub Pages from one push | 🔄 repository ready; live once Pages is turned on for `main` / root (G-12) |
 | NFR-LIC-01 | Every asset in `CREDITS.md` | ✅ |
 | NFR-LIC-02 | `LICENSE` present | ✅ MIT |
