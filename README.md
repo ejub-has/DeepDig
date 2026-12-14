@@ -6,7 +6,7 @@
 |:--|:--|
 | **Status** | 🔄 v0.8.0: game complete plus expansions (perks, relics, gadgets, elevators, biomes, music, interface size), playable on phones. M6 release checks partly done |
 | **Stack** | JavaScript modules, Phaser 4.3.0 (vendored), no build step |
-| **Tests** | `npm test`: 55 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
+| **Tests** | `npm test`: 56 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
 
 ## Play it
