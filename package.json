@@ -1,0 +1,11 @@
+{
+  "name": "deep-dig",
+  "private": true,
+  "type": "module",
+  "description": "Single-player 2D mining game. No build step: serve the folder and open index.html.",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}
