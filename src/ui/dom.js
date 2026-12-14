@@ -90,8 +90,9 @@ export function confirmBox(title, text, yesLabel = 'Yes', noLabel = 'Cancel') {
  * key handler are removed when the scene shuts down, so no DOM leaks between screens.
  */
 export class Screen {
-  constructor(scene, { dim = true } = {}) {
-    this.node = h(`div.screen${dim ? '.dim' : ''}`);
+  /** @param {{dim?:boolean, retro?:boolean}} opts retro = 8-bit menu skin (shop, pause) */
+  constructor(scene, { dim = true, retro = false } = {}) {
+    this.node = h(`div.screen${dim ? '.dim' : ''}${retro ? '.retro' : ''}`);
     this.remove = mount(this.node);
     this.detach = () => {};
     this.onEscape = null;

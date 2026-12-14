@@ -6,7 +6,7 @@
 |:--|:--|
 | **Status** | 🔄 v0.5 feature complete. M0 to M5 built; M6 release checks partly done (see below) |
 | **Stack** | JavaScript modules, Phaser 4.3.0 (vendored), no build step |
-| **Tests** | `npm test`: 35 automated checks on world generation, movement, digging, economy, hazards and saving |
+| **Tests** | `npm test`: 36 automated checks on world generation, movement, digging, economy, hazards and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
 
 ## Run it

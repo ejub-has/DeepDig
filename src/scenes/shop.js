@@ -17,7 +17,7 @@ export class ShopScene extends Phaser.Scene {
     this.bus = this.game.events;
     this.state.flags.hints.sell = true;
     this.state.rt.lowFuelStage = 0;              // a new trip starts here
-    this.screen = new Screen(this);
+    this.screen = new Screen(this, { retro: true });
     this.message = '';
     const free = grantFreeFuel(this.state);       // PT-06 soft-lock guard
     if (free > 0) { this.message = `The base crew gave you ${Math.round(free)} free fuel so you can keep going.`; this.session.save(); }
@@ -52,7 +52,7 @@ export class ShopScene extends Phaser.Scene {
 
     const panel = h('div.card.shop', { role: 'dialog', 'aria-label': 'Base shop' },
       h('div.spread', {}, h('div', {}, h('h2', {}, 'Base shop'), h('div.muted', {}, 'Arrows to move, Enter to choose, Esc to leave')),
-        h('div', { style: 'text-align:right' }, h('div.label', {}, 'Cash'), h('div.num', { style: 'font-size:28px;font-weight:600' }, s.cash.toLocaleString('en-US')))),
+        h('div', { style: 'text-align:right' }, h('div.label', {}, 'Cash'), h('div.num.coin', { style: 'font-size:28px;font-weight:600' }, s.cash.toLocaleString('en-US')))),
       this.message ? h('div.msg', {}, this.message) : null,
       h('div.shop-grid', {},
         h('section', {},
@@ -81,7 +81,7 @@ export class ShopScene extends Phaser.Scene {
     const fmt = (t) => (track === 'engine' ? `${t.v} m/s, ${t.fuel} fuel/s` : `${t.v}`);
     const label = offer.maxed ? 'Maxed' : `Buy ${offer.cost.toLocaleString('en-US')}`;
     return h('div.up-row', {},
-      h('div', {}, h('b', {}, u.name), h('div.muted', { style: 'font-size:16px' },
+      h('div', {}, h('b', {}, u.name), h('div.muted', {},
         offer.maxed ? `${u.stat}: ${fmt(cur)}` : `${u.stat}: ${fmt(cur)} → ${fmt(offer.next)}`)),
       ghost(label, () => this.act(() => buyUpgrade(this.state, track)), {
         disabled: offer.maxed || !offer.affordable, 'data-id': `up-${track}`,

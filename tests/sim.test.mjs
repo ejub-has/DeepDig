@@ -103,6 +103,17 @@ test('ore fills cargo up to capacity, then is lost with a notice (FR-DIG-05, -06
   assert.ok(ev.some((e) => e.name === 'notice' && e.data.key === 'cargo-full'));
 });
 
+test('side digging works to the left after walking into the wall', () => {
+  const w = flatWorld(); const s = newGameState(1); standAt(s, 20, S + 1);
+  for (let c = 20; c < 26; c++) w.set(c, S, T.AIR);
+  w.set(18, S, T.COPPER);
+  run(s, w, { ...NO_INPUT, dirX: -1 }, 1.2, 60);
+  assert.equal(w.get(19, S), T.AIR);
+  run(s, w, { ...NO_INPUT, dirX: -1 }, 1.2, 60);
+  assert.equal(w.get(18, S), T.AIR);
+  assert.equal(s.pod.cargo.copper, 1);
+});
+
 test('side digging removes the wall tile', () => {
   const w = flatWorld(); const s = newGameState(1); standAt(s, 20, S + 1);
   for (let c = 15; c < 21; c++) w.set(c, S, T.AIR);

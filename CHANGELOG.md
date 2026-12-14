@@ -6,6 +6,7 @@
 |-----|------|--------|
 | `v0.0-foundations` | 2026-12-14 | M0: repository layout, MIT license, Phaser 4.3.0 pinned in `vendor/`, raw-loop exercise in `sandbox/` |
 | `v0.5-feature-complete` | 2026-12-14 | M1 to M5 in one build session: tile world and grid collision; seeded generation with six layers and caves; digging, fuel and cargo; shop with sell, refuel, repair and five upgrade tracks; rescue and destruction; lava and gas; Core Shard ending; save and load with validation and backup; title, pause, settings, statistics, credits; synthesized sound; hints; debug overlay. 35 automated tests. Boulders cut (G-11). |
+| `v0.5.1` | 2026-12-14 | Fix: digging left never started, because the left-side wall check covered zero columns. Shop scrolls when it doesn't fit. Shop and pause menu get an 8-bit skin (G-16). 36 tests. |
 
 > [!NOTE]
 > M1 to M5 were built and verified together in one session, so they share the `v0.5-feature-complete` tag instead of having `v0.3` and `v0.4` tags of their own.

@@ -22,8 +22,12 @@ export function isGrounded(world, pod) {
 
 /** Is the pod pressed against a solid tile on side dir (-1 or 1)? */
 export function touchingSide(world, pod, dir) {
-  const x = dir < 0 ? pod.x - 2 * EPS : pod.x + POD.width + EPS;
-  return overlapsSolid(world, x, pod.y, EPS, POD.height);
+  // Probe one column just past the edge. (A box probe here once collapsed to zero columns
+  // on the left side after a wall clamp, which made left digging impossible.)
+  const c = Math.floor(dir < 0 ? pod.x - 2 * EPS : pod.x + POD.width + 2 * EPS);
+  const r0 = Math.floor(pod.y + EPS), r1 = Math.floor(pod.y + POD.height - EPS);
+  for (let r = r0; r <= r1; r++) if (world.isSolid(c, r)) return true;
+  return false;
 }
 
 /**

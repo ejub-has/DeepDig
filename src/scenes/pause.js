@@ -9,7 +9,7 @@ export class PauseScene extends Phaser.Scene {
   create() {
     this.session = this.registry.get('session');
     this.saved = this.session.save();
-    this.screen = new Screen(this);
+    this.screen = new Screen(this, { retro: true });
     this.menu();
   }
 

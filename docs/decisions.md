@@ -5,7 +5,7 @@
 | | |
 |:--|:--|
 | **Status** | ✅ In effect from 2026-12-14 (before M1) |
-| **Scope** | D-01 to D-10 from `requirements/07-open-decisions-and-risks.md`, plus G-01 to G-15: gaps found while building |
+| **Scope** | D-01 to D-10 from `requirements/07-open-decisions-and-risks.md`, plus G-01 to G-16: gaps found while building and later requests |
 | **Rule** | ⚠️ marks a choice that differs from the recommended default or from a constraint in `05`. Those are listed first in the summary. |
 
 ## Summary
@@ -54,3 +54,4 @@ flowchart LR
 | G-13 | Gas pocket hardness in the mixed layer 4 | Uses stone | The layer is mostly stone at its top. |
 | G-14 | Hints | Three hints (dig, sell, fuel), each once per save; can be turned off in Settings or on the hint card | FR-UI-07 and SC-01. |
 | G-15 | Smallest text | 16 px everywhere in the UI | NFR-ACC-03 at 1080p. |
+| G-16 | Ej asked for an 8-bit look on the shop and pause menu (2026-12-14) | Those two screens use a retro skin: white pixel frame, flat colors, hard shadows, a blinking ▶ cursor, and two OFL pixel fonts shipped in `assets/fonts/`. Title, HUD and ending keep the dark-glass style | Classic console menus, kept to the screens Ej named. The fonts' license allows free use and redistribution (NFR-LIC-01). The shop now scrolls when it doesn't fit |

@@ -123,3 +123,55 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ore-dot.star { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 @media (max-width: 760px) { .shop-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- 8-bit skin for the shop and pause menu (retro class on the screen) ----
+   Classic console menus: flat fills, white pixel frame, hard shadows, pixel fonts,
+   a blinking ▶ cursor on the selected item. No blur and no rounded corners. */
+@font-face { font-family: "Press Start 2P"; src: url("assets/fonts/press-start-2p.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "VT323"; src: url("assets/fonts/vt323.woff2") format("woff2"); font-display: swap; }
+:root {
+  --px-bg: #10082a; --px-panel: #1c1450; --px-ink: #f8f8f8; --px-dim: #b8b0e8;
+  --px-gold: #fcd34d; --px-red: #f0604a; --px-green: #6ee76e; --px-blue: #5ccbff; --px-black: #000;
+  --px-title: "Press Start 2P", var(--mono); --px-body: "VT323", var(--mono);
+}
+.retro { grid-template-rows: minmax(0, 1fr); background: repeating-conic-gradient(rgba(0,0,0,.55) 0 25%, rgba(0,0,0,.35) 0 50%) 0 0 / 4px 4px; }
+.retro .card { background: var(--px-panel); color: var(--px-ink); border: 4px solid var(--px-ink); border-radius: 0;
+  outline: 4px solid var(--px-black); box-shadow: 8px 8px 0 4px var(--px-black), inset 0 0 0 4px #2b2070;
+  backdrop-filter: none; -webkit-backdrop-filter: none; font: 22px/1.15 var(--px-body); -webkit-font-smoothing: none; }
+.retro .shop, .retro .panel { max-height: 100%; overflow-y: auto; scrollbar-color: var(--px-ink) var(--px-bg); }
+.retro .shop::-webkit-scrollbar, .retro .panel::-webkit-scrollbar { width: 12px; }
+.retro .shop::-webkit-scrollbar-thumb, .retro .panel::-webkit-scrollbar-thumb { background: var(--px-ink); border: 3px solid var(--px-bg); }
+.retro .shop::-webkit-scrollbar-track, .retro .panel::-webkit-scrollbar-track { background: var(--px-bg); }
+.retro h2, .retro h3 { font-family: var(--px-title); font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
+.retro h2 { font-size: 20px; color: var(--px-gold); text-shadow: 3px 3px 0 var(--px-black); }
+.retro h3 { font-size: 16px; color: var(--px-blue); text-shadow: 2px 2px 0 var(--px-black); }
+.retro .muted, .retro .label, .retro .line { color: var(--px-dim); font-size: 22px; }
+.retro .num { font-family: var(--px-body); font-size: 24px; }
+.retro .msg { border-radius: 0; background: var(--px-bg); border: 2px dashed var(--px-gold); color: var(--px-gold); }
+.retro .shop-grid > section { background: var(--px-bg); border: 4px solid #2b2070; padding: 14px; }
+/* buttons: plain text items with a ▶ cursor, like a console menu */
+.retro .btn, .retro .ghost { position: relative; display: block; width: 100%; text-align: left; border-radius: 0; border: 0; padding: 8px 12px 8px 34px;
+  background: transparent; color: var(--px-ink); box-shadow: none; font: 16px/1.4 var(--px-title); text-transform: uppercase; transition: none; }
+.retro .btn > span { padding: 0; background: none; border-radius: 0; font-weight: 400; }
+.retro .btn:hover, .retro .btn:focus-visible, .retro .ghost:hover, .retro .ghost:focus-visible, .retro button:focus {
+  background: var(--px-black); color: var(--px-gold); box-shadow: none; border: 0; outline: none; }
+.retro .btn:focus-visible > span { background: none; }
+.retro button:focus::before, .retro button:hover::before { content: "▶"; position: absolute; left: 10px; color: var(--px-gold); animation: px-blink 1s steps(1) infinite; }
+@keyframes px-blink { 50% { opacity: 0; } }
+.retro button:disabled { color: #6c6496; opacity: 1; }
+.retro button:disabled::before { content: none; }
+.retro .row .ghost, .retro .up-row .ghost { width: auto; border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); background: var(--px-panel); }
+.retro .row .ghost:disabled, .retro .up-row .ghost:disabled { border-color: #4a4180; box-shadow: none; }
+.retro .row .ghost:focus, .retro .up-row .ghost:focus { border-color: var(--px-gold); }
+.retro .up-row { border-bottom: 2px dashed #3a2f80; }
+.retro .up-row b { font: 16px var(--px-title); color: var(--px-ink); text-transform: uppercase; }
+.retro .pips i { width: 16px; height: 10px; border-radius: 0; background: var(--px-bg); border: 2px solid #4a4180; }
+.retro .pips i.on { background: var(--px-green); border-color: var(--px-black); }
+.retro .coin::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: 0;
+  background: var(--px-gold); box-shadow: inset -3px -3px 0 #b7791f, 0 0 0 2px var(--px-black); }
+.retro .field { border-bottom: 2px dashed #3a2f80; }
+.retro input[type=range] { accent-color: var(--px-gold); }
+.retro input[type=checkbox] { accent-color: var(--px-green); }
+.retro table.keys td { border-bottom: 2px dashed #3a2f80; }
+.retro kbd { font-family: var(--px-title); font-size: 16px; border-radius: 0; border: 2px solid var(--px-ink); background: var(--px-black); }
+.retro .menu { gap: 4px; }
