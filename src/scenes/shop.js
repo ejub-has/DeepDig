@@ -17,7 +17,7 @@ export class ShopScene extends Phaser.Scene {
     this.bus = this.game.events;
     this.state.flags.hints.sell = true;
     this.state.rt.lowFuelStage = 0;              // a new trip starts here
-    this.screen = new Screen(this, { retro: true });
+    this.screen = new Screen(this);
     this.message = '';
     const free = grantFreeFuel(this.state);       // PT-06 soft-lock guard
     if (free > 0) { this.message = `The base crew gave you ${Math.round(free)} free fuel so you can keep going.`; this.session.save(); }

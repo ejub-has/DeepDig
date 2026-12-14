@@ -14,7 +14,7 @@ export class EndingScene extends Phaser.Scene {
     this.screen = new Screen(this);
     const panel = h('div.card.panel', {},
       h('span.eyebrow', {}, 'Core Shard recovered'),
-      h('div.title-logo', { style: 'font-size:48px' }, h('span.grad', {}, 'You reached the core')),
+      h('div.title-logo', { style: 'font-size:28px' }, h('span.grad', {}, 'You reached the core')),
       h('p.muted', {}, 'The shard is yours. Here is how the run went.'),
       statsRows(state.stats),
       h('nav.menu', {},

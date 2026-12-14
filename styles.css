@@ -124,7 +124,7 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 760px) { .shop-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ---- 8-bit skin for the shop and pause menu (retro class on the screen) ----
+/* ---- 8-bit skin for every menu and HUD element (everything inside #ui) ----
    Classic console menus: flat fills, white pixel frame, hard shadows, pixel fonts,
    a blinking ▶ cursor on the selected item. No blur and no rounded corners. */
 @font-face { font-family: "Press Start 2P"; src: url("assets/fonts/press-start-2p.woff2") format("woff2"); font-display: swap; }
@@ -134,44 +134,88 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   --px-gold: #fcd34d; --px-red: #f0604a; --px-green: #6ee76e; --px-blue: #5ccbff; --px-black: #000;
   --px-title: "Press Start 2P", var(--mono); --px-body: "VT323", var(--mono);
 }
-.retro { grid-template-rows: minmax(0, 1fr); background: repeating-conic-gradient(rgba(0,0,0,.55) 0 25%, rgba(0,0,0,.35) 0 50%) 0 0 / 4px 4px; }
-.retro .card { background: var(--px-panel); color: var(--px-ink); border: 4px solid var(--px-ink); border-radius: 0;
+#ui .screen { grid-template-rows: minmax(0, 1fr); }
+#ui .screen.dim { background: repeating-conic-gradient(rgba(0,0,0,.55) 0 25%, rgba(0,0,0,.35) 0 50%) 0 0 / 4px 4px; }
+#ui .card { background: var(--px-panel); color: var(--px-ink); border: 4px solid var(--px-ink); border-radius: 0;
   outline: 4px solid var(--px-black); box-shadow: 8px 8px 0 4px var(--px-black), inset 0 0 0 4px #2b2070;
   backdrop-filter: none; -webkit-backdrop-filter: none; font: 22px/1.15 var(--px-body); -webkit-font-smoothing: none; }
-.retro .shop, .retro .panel { max-height: 100%; overflow-y: auto; scrollbar-color: var(--px-ink) var(--px-bg); }
-.retro .shop::-webkit-scrollbar, .retro .panel::-webkit-scrollbar { width: 12px; }
-.retro .shop::-webkit-scrollbar-thumb, .retro .panel::-webkit-scrollbar-thumb { background: var(--px-ink); border: 3px solid var(--px-bg); }
-.retro .shop::-webkit-scrollbar-track, .retro .panel::-webkit-scrollbar-track { background: var(--px-bg); }
-.retro h2, .retro h3 { font-family: var(--px-title); font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
-.retro h2 { font-size: 20px; color: var(--px-gold); text-shadow: 3px 3px 0 var(--px-black); }
-.retro h3 { font-size: 16px; color: var(--px-blue); text-shadow: 2px 2px 0 var(--px-black); }
-.retro .muted, .retro .label, .retro .line { color: var(--px-dim); font-size: 22px; }
-.retro .num { font-family: var(--px-body); font-size: 24px; }
-.retro .msg { border-radius: 0; background: var(--px-bg); border: 2px dashed var(--px-gold); color: var(--px-gold); }
-.retro .shop-grid > section { background: var(--px-bg); border: 4px solid #2b2070; padding: 14px; }
+#ui .shop, #ui .panel { max-height: 100%; overflow-y: auto; scrollbar-color: var(--px-ink) var(--px-bg); }
+#ui .shop::-webkit-scrollbar, #ui .panel::-webkit-scrollbar { width: 12px; }
+#ui .shop::-webkit-scrollbar-thumb, #ui .panel::-webkit-scrollbar-thumb { background: var(--px-ink); border: 3px solid var(--px-bg); }
+#ui .shop::-webkit-scrollbar-track, #ui .panel::-webkit-scrollbar-track { background: var(--px-bg); }
+#ui h2, #ui h3 { font-family: var(--px-title); font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
+#ui h2 { font-size: 20px; color: var(--px-gold); text-shadow: 3px 3px 0 var(--px-black); }
+#ui h3 { font-size: 16px; color: var(--px-blue); text-shadow: 2px 2px 0 var(--px-black); }
+#ui .muted, #ui .label, #ui .line { color: var(--px-dim); font-size: 22px; }
+#ui .num { font-family: var(--px-body); font-size: 24px; }
+#ui .msg { border-radius: 0; background: var(--px-bg); border: 2px dashed var(--px-gold); color: var(--px-gold); }
+#ui .shop-grid > section { background: var(--px-bg); border: 4px solid #2b2070; padding: 14px; }
 /* buttons: plain text items with a ▶ cursor, like a console menu */
-.retro .btn, .retro .ghost { position: relative; display: block; width: 100%; text-align: left; border-radius: 0; border: 0; padding: 8px 12px 8px 34px;
+#ui .btn, #ui .ghost { position: relative; display: block; width: 100%; text-align: left; border-radius: 0; border: 0; padding: 8px 12px 8px 34px;
   background: transparent; color: var(--px-ink); box-shadow: none; font: 16px/1.4 var(--px-title); text-transform: uppercase; transition: none; }
-.retro .btn > span { padding: 0; background: none; border-radius: 0; font-weight: 400; }
-.retro .btn:hover, .retro .btn:focus-visible, .retro .ghost:hover, .retro .ghost:focus-visible, .retro button:focus {
+#ui .btn > span { padding: 0; background: none; border-radius: 0; font-weight: 400; }
+#ui .btn:hover, #ui .btn:focus-visible, #ui .ghost:hover, #ui .ghost:focus-visible, #ui button:focus {
   background: var(--px-black); color: var(--px-gold); box-shadow: none; border: 0; outline: none; }
-.retro .btn:focus-visible > span { background: none; }
-.retro button:focus::before, .retro button:hover::before { content: "▶"; position: absolute; left: 10px; color: var(--px-gold); animation: px-blink 1s steps(1) infinite; }
+#ui .btn:focus-visible > span { background: none; }
+#ui button:focus::before, #ui button:hover::before { content: "▶"; position: absolute; left: 10px; color: var(--px-gold); animation: px-blink 1s steps(1) infinite; }
 @keyframes px-blink { 50% { opacity: 0; } }
-.retro button:disabled { color: #6c6496; opacity: 1; }
-.retro button:disabled::before { content: none; }
-.retro .row .ghost, .retro .up-row .ghost { width: auto; border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); background: var(--px-panel); }
-.retro .row .ghost:disabled, .retro .up-row .ghost:disabled { border-color: #4a4180; box-shadow: none; }
-.retro .row .ghost:focus, .retro .up-row .ghost:focus { border-color: var(--px-gold); }
-.retro .up-row { border-bottom: 2px dashed #3a2f80; }
-.retro .up-row b { font: 16px var(--px-title); color: var(--px-ink); text-transform: uppercase; }
-.retro .pips i { width: 16px; height: 10px; border-radius: 0; background: var(--px-bg); border: 2px solid #4a4180; }
-.retro .pips i.on { background: var(--px-green); border-color: var(--px-black); }
-.retro .coin::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: 0;
+#ui button:disabled { color: #6c6496; opacity: 1; }
+#ui button:disabled::before { content: none; }
+#ui .row .ghost, #ui .up-row .ghost { width: auto; border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); background: var(--px-panel); }
+#ui .row .ghost:disabled, #ui .up-row .ghost:disabled { border-color: #4a4180; box-shadow: none; }
+#ui .row .ghost:focus, #ui .up-row .ghost:focus { border-color: var(--px-gold); }
+#ui .up-row { border-bottom: 2px dashed #3a2f80; }
+#ui .up-row b { font: 16px var(--px-title); color: var(--px-ink); text-transform: uppercase; }
+#ui .pips i { width: 16px; height: 10px; border-radius: 0; background: var(--px-bg); border: 2px solid #4a4180; }
+#ui .pips i.on { background: var(--px-green); border-color: var(--px-black); }
+#ui .coin::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: 0;
   background: var(--px-gold); box-shadow: inset -3px -3px 0 #b7791f, 0 0 0 2px var(--px-black); }
-.retro .field { border-bottom: 2px dashed #3a2f80; }
-.retro input[type=range] { accent-color: var(--px-gold); }
-.retro input[type=checkbox] { accent-color: var(--px-green); }
-.retro table.keys td { border-bottom: 2px dashed #3a2f80; }
-.retro kbd { font-family: var(--px-title); font-size: 16px; border-radius: 0; border: 2px solid var(--px-ink); background: var(--px-black); }
-.retro .menu { gap: 4px; }
+#ui .field { border-bottom: 2px dashed #3a2f80; }
+#ui input[type=range] { accent-color: var(--px-gold); }
+#ui input[type=checkbox] { accent-color: var(--px-green); }
+#ui table.keys td { border-bottom: 2px dashed #3a2f80; }
+#ui kbd { font-family: var(--px-title); font-size: 16px; border-radius: 0; border: 2px solid var(--px-ink); background: var(--px-black); }
+#ui .menu { gap: 4px; }
+
+/* HUD, title, notices and dialogs in the same 8-bit style */
+#ui .hud, #ui .toast, #ui .banner b, #ui .hint, #ui .debug, #ui .rescue, #ui .cash { -webkit-font-smoothing: none; }
+#ui .hud { background: var(--px-panel); border: 4px solid var(--px-ink); border-radius: 0; outline: 4px solid var(--px-black);
+  box-shadow: 6px 6px 0 4px var(--px-black); backdrop-filter: none; -webkit-backdrop-filter: none; font: 22px/1.1 var(--px-body); gap: 8px; }
+#ui .hud .label, #ui .hud .spread.label { font: 16px var(--px-title); color: var(--px-blue); text-transform: uppercase; }
+#ui .hud .big { font: 24px var(--px-title); color: var(--px-gold); text-shadow: 3px 3px 0 var(--px-black); }
+#ui .hud .num { font-size: 22px; color: var(--px-ink); }
+#ui .bar { height: 14px; border-radius: 0; background: var(--px-bg); border: 2px solid var(--px-black); box-shadow: inset 0 0 0 2px #2b2070; }
+#ui .bar > i { border-radius: 0; background: repeating-linear-gradient(90deg, var(--px-blue) 0 6px, #2b9ad0 6px 8px); }
+#ui .bar.hull > i { background: repeating-linear-gradient(90deg, var(--px-green) 0 6px, #3fae3f 6px 8px); }
+#ui .bar.warn > i { background: repeating-linear-gradient(90deg, var(--px-gold) 0 6px, #c99a1e 6px 8px); }
+#ui .bar.bad > i { background: repeating-linear-gradient(90deg, var(--px-red) 0 6px, #b33a28 6px 8px); animation: px-blink 1s steps(1) infinite; }
+#ui .cash { padding: 14px 18px; }
+#ui .cash .big { font: 24px var(--px-title); color: var(--px-gold); text-shadow: 3px 3px 0 var(--px-black); }
+#ui .cash .big::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 10px; vertical-align: 1px;
+  background: var(--px-gold); box-shadow: inset -4px -4px 0 #b7791f, 0 0 0 2px var(--px-black); }
+#ui .toast { border-radius: 0; background: var(--px-panel); border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black);
+  backdrop-filter: none; -webkit-backdrop-filter: none; font: 16px/1.4 var(--px-title); text-transform: uppercase; color: var(--px-ink); animation: none; }
+#ui .toast.warn { border-color: var(--px-gold); color: var(--px-gold); }
+#ui .toast.bad { border-color: var(--px-red); color: #ffb3a8; }
+#ui .toast.ok { border-color: var(--px-green); color: var(--px-green); }
+#ui .prompt kbd { padding: 0 6px; }
+#ui .banner small { font: 16px var(--px-title); color: var(--px-ink); text-shadow: 2px 2px 0 var(--px-black); letter-spacing: 0; }
+#ui .banner b { font: 32px/1.4 var(--px-title); background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--px-gold); text-shadow: 4px 4px 0 var(--px-black); }
+#ui .hint p { font-size: 22px; }
+#ui .hint .ghost, #ui .rescue kbd { width: auto; }
+#ui .debug { font: 22px/1.1 var(--px-body); color: var(--px-green); padding: 12px 14px; }
+#ui .hurt { box-shadow: inset 0 0 0 12px rgba(240,96,74,.8); }
+/* title screen */
+#ui .title-logo { font: 40px/1.3 var(--px-title); color: var(--px-ink); text-shadow: 4px 4px 0 var(--px-black); letter-spacing: 0; }
+#ui .title-logo .grad, #ui .grad { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--px-gold); }
+#ui .eyebrow { border-radius: 0; border: 2px solid var(--px-blue); color: var(--px-blue); font: 16px var(--px-title); letter-spacing: 0; padding: 6px 10px; }
+#ui .panel p { font-size: 22px; }
+#ui .fatal-card h2 { color: var(--px-red); }
+#ui .bar.bad > i { animation: px-pulse 1s steps(1) infinite; }
+@keyframes px-pulse { 50% { opacity: .45; } }
+#ui .cash .label { font: 16px var(--px-title); color: var(--px-blue); text-transform: uppercase; margin-bottom: 6px; }
+/* boxed buttons (shop rows, hints, dialogs) show focus by a gold frame, not the ▶ cursor */
+#ui .row .ghost, #ui .row .btn, #ui .up-row .ghost { padding: 8px 14px; }
+#ui .row button::before, #ui .up-row button::before { content: none !important; }
+#ui .row .btn { width: auto; border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); background: var(--px-panel); }
+#ui .row .btn:focus { border-color: var(--px-gold); }
