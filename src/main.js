@@ -9,6 +9,7 @@ import { HudScene } from './scenes/hud.js';
 import { ShopScene } from './scenes/shop.js';
 import { PauseScene } from './scenes/pause.js';
 import { EndingScene } from './scenes/ending.js';
+import { ElevatorScene } from './scenes/elevator.js';
 
 /** NFR-REL-04: readable console error and a visible message instead of a frozen blank page. */
 function showFatal(err) {
@@ -37,7 +38,7 @@ if (!window.Phaser) {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false },      // held-key state comes from systems/input.js
     audio: { noAudio: true },        // sound is synthesized in systems/audio.js
-    scene: [BootScene, TitleScene, GameScene, HudScene, ShopScene, PauseScene, EndingScene],
+    scene: [BootScene, TitleScene, GameScene, HudScene, ShopScene, PauseScene, EndingScene, ElevatorScene],
   });
   game.registry.set('session', new Session());
   window.__deepdig = game;           // handy for the console and the smoke test

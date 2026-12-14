@@ -4,7 +4,7 @@ import { KEYS } from '../config.js';
 
 const ACTION_OF = new Map();
 for (const [action, codes] of Object.entries(KEYS)) for (const code of codes) ACTION_OF.set(code, action);
-const EDGE_ACTIONS = new Set(['interact', 'pause', 'debug']);
+const EDGE_ACTIONS = new Set(['interact', 'pause', 'debug', 'item1', 'item2', 'item3', 'item4', 'burst']);
 
 export class Input {
   /** @param {EventTarget} target usually window */

@@ -5,6 +5,7 @@ export const T = Object.freeze({
   AIR: 0, DIRT: 1, STONE: 2, HARDROCK: 3, BEDROCK: 4,
   COPPER: 5, IRON: 6, SILVER: 7, GOLD: 8, CRYSTAL: 9,
   CORE: 10, LAVA: 11, GAS: 12, BOULDER: 13,
+  RELIC: 14, CHEST: 15, BRICK: 16, FOSSIL: 17,
 });
 
 /**
@@ -28,6 +29,14 @@ export const TILES = Object.freeze({
   11: { name: 'Lava', hardness: null, minTier: 99, solid: true, hazard: 'lava' },
   12: { name: 'Gas pocket', hardness: 'layer', minTier: 'layer', solid: true, hazard: 'gas' },
   13: { name: 'Boulder', hardness: null, minTier: 99, solid: true },
+  // Expansion v1.1 (04 sections 13 and 15)
+  14: { name: 'Relic', hardness: 1.0, minTier: 1, solid: true, relic: true },
+  15: { name: 'Chest', hardness: 0.8, minTier: 1, solid: true, chest: true },
+  16: { name: 'Ruin brick', hardness: 1.0, minTier: 1, solid: true },
+  17: { name: 'Fossil', hardness: 0.9, minTier: 1, solid: true, ore: 'fossil' },
 });
+
+/** Plain rock that blasts, the Wide Bit and gas explosions may clear. */
+export const PLAIN = new Set([1, 2, 3, 16]);
 
 export const TILE_IDS = Object.keys(TILES).map(Number);

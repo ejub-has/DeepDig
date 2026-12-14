@@ -5,6 +5,7 @@ import { ORE_KEYS } from '../data/ores.js';
 import { PRICES } from '../data/prices.js';
 import { POD } from '../data/pod.js';
 import { BASE, WORLD } from '../config.js';
+import { ITEM_KEYS } from '../data/items.js';
 
 /** Pod stats for the current upgrade tiers (FR-PLY-05). */
 export function podStats(upgrades) {
@@ -46,10 +47,18 @@ export function newGameState(seed) {
     pod: { x, y, vx: 0, vy: 0, fuel: stats.fuelMax, hull: stats.hullMax, cargo: emptyCargo() },
     cash: PRICES.startingCash,
     upgrades,
-    stats: { maxDepth: 0, cashEarned: 0, ore: emptyCargo(), timePlayed: 0, rescues: 0, destructions: 0 },
+    stats: { maxDepth: 0, cashEarned: 0, ore: emptyCargo(), timePlayed: 0, rescues: 0, destructions: 0, blocksMined: 0 },
     flags: { hints: { dig: false, sell: false, fuel: false }, endingReached: false, coreRecovered: false },
+    perks: {},
+    relics: {},
+    items: emptyItems(),
+    elevators: {},
     rt: newRuntime(),
   };
+}
+
+export function emptyItems() {
+  return Object.fromEntries(ITEM_KEYS.map((k) => [k, 0]));
 }
 
 /** Runtime-only values: never saved, rebuilt on load. */
@@ -57,6 +66,6 @@ export function newRuntime() {
   return {
     grounded: false, facing: 1, dig: null, invuln: 0, rescueHold: 0,
     lowFuelStage: 0, layer: -1, digging: false, thrusting: false, moving: false,
-    noticeCooldown: {}, acc: 0, sinceAutosave: 0, lastDamage: 0,
+    noticeCooldown: {}, acc: 0, sinceAutosave: 0, lastDamage: 0, burstCd: 0, heat: 0,
   };
 }

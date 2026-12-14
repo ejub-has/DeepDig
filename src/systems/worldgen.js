@@ -5,6 +5,7 @@ import { LAYERS, GEN } from '../data/layers.js';
 import { WORLD, BASE } from '../config.js';
 import { World } from './world.js';
 import { mulberry32, hash2 } from './rng.js';
+import { growLavaVeins, placeRuins, placeFossils, placeRelics, LAVA_VEIN_MEAN } from './worldgen-extras.js';
 
 const MIX_TILE = { copper: T.COPPER, iron: T.IRON, silver: T.SILVER, gold: T.GOLD,
   crystal: T.CRYSTAL, gas: T.GAS, lava: T.LAVA };
@@ -38,7 +39,7 @@ function valueNoise(x, y, scale, seed) {
 /**
  * Generate the full world for a seed.
  * @param {number} seed
- * @returns {{ world: World, core: {c:number, r:number} }}
+ * @returns {{ world: World, core: {c:number, r:number}, relics: object }}
  */
 export function generateWorld(seed) {
   const rnd = mulberry32(seed);
@@ -58,18 +59,22 @@ export function generateWorld(seed) {
       let tile = mainTileFor(layer, depth, rnd);
       let roll = rnd() * 100;
       for (const key in layer.mix) {
-        roll -= layer.mix[key];
+        roll -= key === 'lava' ? layer.mix[key] / LAVA_VEIN_MEAN : layer.mix[key];
         if (roll < 0) { tile = MIX_TILE[key]; break; }
       }
       world.set(c, r, tile);
     }
   }
 
+  growLavaVeins(world, rnd);
   carveCaves(world, seed);
+  placeFossils(world, rnd);
+  placeRuins(world, rnd);
+  const relics = placeRelics(world, rnd);
   placeBase(world);
   guaranteeStarterCopper(world, rnd);
   const core = placeCore(world, rnd);
-  return { world, core };
+  return { world, core, relics };
 }
 
 /** FR-WLD-07: air pockets from noise. Air never blocks the way down, so no path check is needed. */

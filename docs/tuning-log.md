@@ -19,3 +19,5 @@
 | PT-06 never stuck | Rescue (tested at 80 m with 0 fuel) plus free base fuel when broke (G-03) | ✅ covered by automated tests |
 
 **Next session:** play seed `?seed=12345` from a new game with a stopwatch, note each PT time here, then change at most two numbers.
+
+**v0.6.0 note:** the expansion adds money (chests, fossils, quota buffs) and spending (items, elevators, perks don't cost cash). Elevators shorten late trips, so PT-05 may now run under 60 minutes. Measure before changing prices.

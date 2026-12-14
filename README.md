@@ -4,9 +4,9 @@
 
 | | |
 |:--|:--|
-| **Status** | 🔄 v0.5 feature complete. M0 to M5 built; M6 release checks partly done (see below) |
+| **Status** | 🔄 v0.6.0: game complete plus expansion v1.1 (perks, relics, gadgets, elevators, biomes). M6 release checks partly done |
 | **Stack** | JavaScript modules, Phaser 4.3.0 (vendored), no build step |
-| **Tests** | `npm test`: 36 automated checks on world generation, movement, digging, economy, hazards and saving |
+| **Tests** | `npm test`: 51 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
 
 ## Run it
@@ -28,7 +28,9 @@ Useful URL options: `?seed=12345` for a fixed world, `?debug=1` for the debug ov
 | Move, dig sideways | <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> |
 | Dig down | <kbd>↓</kbd> or <kbd>S</kbd> |
 | Thrust up (uses fuel) | <kbd>↑</kbd>, <kbd>W</kbd> or <kbd>Space</kbd> |
-| Open shop (at the base) | <kbd>E</kbd> or <kbd>Enter</kbd> |
+| Open shop (at the base) or elevator | <kbd>E</kbd> or <kbd>Enter</kbd> |
+| Use Dynamite, Repair Kit, Fuel Can, Teleporter | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> |
+| Burst Drill (relic) | <kbd>F</kbd> |
 | Pause | <kbd>Esc</kbd> or <kbd>P</kbd> |
 | Emergency rescue (empty tank) | hold <kbd>R</kbd> for 3 s |
 | Debug overlay | <kbd>F3</kbd> |

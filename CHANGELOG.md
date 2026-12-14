@@ -8,6 +8,7 @@
 | `v0.5-feature-complete` | 2026-12-14 | M1 to M5 in one build session: tile world and grid collision; seeded generation with six layers and caves; digging, fuel and cargo; shop with sell, refuel, repair and five upgrade tracks; rescue and destruction; lava and gas; Core Shard ending; save and load with validation and backup; title, pause, settings, statistics, credits; synthesized sound; hints; debug overlay. 35 automated tests. Boulders cut (G-11). |
 | `v0.5.1` | 2026-12-14 | Fix: digging left never started, because the left-side wall check covered zero columns. Shop scrolls when it doesn't fit. Shop and pause menu get an 8-bit skin (G-16). 36 tests. |
 | `v0.5.2` | 2026-12-14 | The 8-bit skin now covers every screen and HUD element: title, HUD, notices, hints, layer banner, debug overlay, settings, statistics, controls, credits, ending and dialogs. |
+| `v0.6.0` | 2026-12-14 | Expansion v1.1: perk tree from lifetime blocks, ore quotas, three relics, evolving pod sprite, named biomes, heat zones, explosive gas, lava veins, ruins, chests, fossils, four consumables, depth elevators, save format v2 with migration. Shop tabs. 51 tests (G-17 to G-29). |
 
 > [!NOTE]
 > M1 to M5 were built and verified together in one session, so they share the `v0.5-feature-complete` tag instead of having `v0.3` and `v0.4` tags of their own.

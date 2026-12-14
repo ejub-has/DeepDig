@@ -6,6 +6,9 @@ import { T, TILES } from '../data/tiles.js';
 import { ORES } from '../data/ores.js';
 import { advance, inShopZone, podDepth } from '../systems/sim.js';
 import { podStats, cargoCount } from '../systems/state.js';
+import { useItem, useBurst, stationHere, buildableLayer } from '../systems/gadgets.js';
+import { perkPoints } from '../systems/progression.js';
+import { ITEMS, ITEM_KEYS, ELEVATORS } from '../data/items.js';
 import { layerIndexAt } from '../systems/worldgen.js';
 import { frameFor } from '../ui/art.js';
 import { PodView } from '../ui/podview.js';
@@ -28,6 +31,8 @@ export class GameScene extends Phaser.Scene {
     this.add.image(BASE.shopFrom * S, (WORLD.skyRows - 3) * S, 'base').setOrigin(0);
     this.buildTiles();
     this.crack = this.add.image(0, 0, 'cracks', 0).setOrigin(0).setVisible(false).setDepth(2);
+    this.elevatorSprites = {};
+    this.refreshElevators();
     this.pod = new PodView(this);
     this.fx = new Effects(this);
 
@@ -51,7 +56,12 @@ export class GameScene extends Phaser.Scene {
       window.removeEventListener('blur', autoPause);
       this.session.sound.setThrust(false);
     });
-    this.events.on('resume', () => this.session.input.clear());
+    this.events.on('resume', () => { this.session.input.clear(); this.refreshElevators(); this.snapCameraIfJumped(); });
+    const onElev = () => this.refreshElevators();
+    this.bus.on('elevators-changed', onElev);
+    this.events.once('shutdown', () => this.bus.off('elevators-changed', onElev));
+    this.lastPos = { x: state.pod.x, y: state.pod.y };
+    if (this.session.migrated) { this.session.migrated = false; this.time.delayedCall(1200, () => this.notice('migrated')); }
 
     this.scene.launch('Hud');
     this.time.delayedCall(800, () => this.maybeHint('dig'));
@@ -80,11 +90,14 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('debug')) this.bus.emit('toggle-debug');
     const interact = input.consume('interact');
     if (interact && inShopZone(state.pod)) { this.openOverlay('Shop'); return; }
+    if (interact && (stationHere(state) >= 0 || buildableLayer(state) >= 0)) { this.openOverlay('Elevator'); return; }
+    this.handleGadgets(input);
 
     advance(state, this.world, input.snapshot(), dt, this.emit);
     if (!this.scene.isActive('Game')) return;   // an event above opened an overlay
 
     const stats = podStats(state.upgrades);
+    this.snapCameraIfJumped();
     this.pod.sync(state, stats, dt, this.fx);
     this.fx.update(dt);
     this.syncCrack();
@@ -101,7 +114,49 @@ export class GameScene extends Phaser.Scene {
       hullMax: stats.hullMax, cargo: cargoCount(state.pod.cargo), cargoMax: stats.cargoMax, cash: state.cash,
       inShop: inShopZone(state.pod), rescueHold: state.rt.rescueHold, frameMs: delta,
       pos: { x: state.pod.x, y: state.pod.y }, seed: state.seed,
+      items: state.items, heat: state.rt.heat, burst: !!state.relics.burst, burstCd: state.rt.burstCd,
+      perkPoints: perkPoints(state), prompt: this.promptFor(state),
     });
+  }
+
+  /** Keys 1 to 4 and F (FR-ITM-01, FR-RLC-02). */
+  handleGadgets(input) {
+    const { state } = this;
+    ITEM_KEYS.forEach((key, i) => {
+      if (!input.consume(`item${i + 1}`)) return;
+      const why = useItem(state, this.world, key, this.emit);
+      if (why) { this.session.sound.play('deny'); this.notice(why, { name: ITEMS[key].name }); } else this.session.save();
+    });
+    if (input.consume('burst')) {
+      const why = useBurst(state, this.world, this.emit);
+      if (why) { this.session.sound.play('deny'); this.notice(why, { left: state.rt.burstCd }); }
+    }
+  }
+
+  /** What E would do here, for the HUD prompt. */
+  promptFor(state) {
+    if (inShopZone(state.pod)) return { kind: 'shop' };
+    if (stationHere(state) >= 0) return { kind: 'ride' };
+    const li = buildableLayer(state);
+    return li >= 0 ? { kind: 'build', name: ELEVATORS[li].name, cost: ELEVATORS[li].cost } : null;
+  }
+
+  /** One frame per built station (FR-ELV-01). */
+  refreshElevators() {
+    for (const [li, st] of Object.entries(this.state.elevators)) {
+      if (this.elevatorSprites[li]) continue;
+      this.elevatorSprites[li] = this.add.image((st.x + 0.4) * S, (st.y + 0.8) * S, 'elevator').setOrigin(0.5, 1).setDepth(1);
+    }
+  }
+
+  /** After a teleport or elevator ride, jump the camera instead of panning 300 m. */
+  snapCameraIfJumped() {
+    const { pod } = this.state;
+    if (Math.abs(pod.x - this.lastPos.x) + Math.abs(pod.y - this.lastPos.y) > 6) {
+      this.pod.sync(this.state, podStats(this.state.upgrades), 0, this.fx);
+      this.cameras.main.centerOn(this.pod.anchor.x, this.pod.anchor.y);
+    }
+    this.lastPos = { x: pod.x, y: pod.y };
   }
 
   syncCrack() {
@@ -125,7 +180,22 @@ export class GameScene extends Phaser.Scene {
         if (d.from === T.GAS) { this.fx.sparkle(d.c * S + S / 2, d.r * S + S / 2, 0xa3e635); }
         break;
       }
-      case 'ore-collected': sound.play('collect'); this.bus.emit('cargo-changed', d); break;
+      case 'ore-collected':
+        sound.play('collect');
+        if (d.double) this.notice('double-ore', { name: ORES[d.ore].name });
+        this.bus.emit('cargo-changed', d);
+        break;
+      case 'chest-opened': sound.play('sell'); this.notice('chest', d); break;
+      case 'relic-found': sound.play('win'); this.bus.emit('relic', d); this.session.save(); break;
+      case 'perk-point': sound.play('layer'); this.notice('perk-point'); break;
+      case 'quota': sound.play('sell'); this.notice('quota', d); break;
+      case 'item-used': sound.play('buy'); this.notice('item-used', d); break;
+      case 'blast':
+      case 'gas-explosion':
+        sound.play('hurt');
+        if (this.session.settings.shake) this.cameras.main.shake(220, 0.01);
+        this.fx.sparkle(d.c * S + S / 2, d.r * S + S / 2, d.burst ? 0x5eead4 : 0xfb923c);
+        break;
       case 'pod-damaged':
         sound.play('hurt');
         if (this.session.settings.shake) this.cameras.main.shake(160, 0.006);

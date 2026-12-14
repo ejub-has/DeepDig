@@ -83,7 +83,16 @@
 | NFR-REL-01 | 60-minute session without crash or soft-lock | ⏳ |
 | NFR-REL-02 | Storage blocked: game runs and warns | 🤖 ✅ · ⏳ private window |
 | NFR-REL-03 | Unsupported version gives a clear message | 🤖 ✅ |
-| NFR-MNT-01 | Layout as in `05`, no file over about 300 lines | ✅ largest file 171 lines |
+| FR-PRK-01..03 | Perk points from lifetime blocks; prerequisites; effects | 🤖 ✅ |
+| FR-ACH-01 | Quota tiers raise sell price | 🤖 ✅ |
+| FR-RLC-01/02 | One relic per layer 2 to 4 on every seed; pickup unlocks the tool | 🤖 ✅ |
+| FR-VIS-01 | Pod look changes with upgrades | 👀 ✅ headless screenshot |
+| FR-BIO-01 / FR-HAZ-06..08 | Biome colors and names; heat drain; gas blast; lava veins | 🤖 ✅ heat, gas, veins · 👀 ✅ biomes |
+| FR-SCR-01/02 | Ruins, chests, fossils on every seed | 🤖 ✅ |
+| FR-ITM-01 | Buy and use the four items; denial reasons | 🤖 ✅ · 👀 ✅ teleport in browser |
+| FR-ELV-01/02 | Build station in its layer; ride from base | 🤖 ✅ · 👀 ✅ in browser |
+| FR-SAV-07 | v1 save migrates to v2 | 🤖 ✅ · 👀 ✅ notice shown |
+| NFR-MNT-01 | Layout as in `05`, no file over about 300 lines | ✅ largest file 241 lines |
 | NFR-MNT-02 | Rules import nothing from the framework | ✅ `src/systems/` and `src/data/` never touch Phaser |
 | NFR-MNT-03 | Tunable numbers only in `src/data/` | ✅ |
 | NFR-MNT-04 | Every file starts with its job; comments say why | ✅ |

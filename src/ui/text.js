@@ -11,6 +11,17 @@ export const NOTICES = {
   'low-fuel-1': { text: 'Fuel low (20%)', tone: 'warn' },
   'low-fuel-2': { text: 'Fuel critical (10%): head back up', tone: 'bad' },
   'free-fuel': { text: (d) => `Base crew topped you up with ${Math.round(d.units)} free fuel`, tone: 'ok' },
+  'perk-point': { text: 'Perk point earned: spend it in the shop or pause menu', tone: 'ok' },
+  quota: { text: (d) => `Quota met: ${d.name} +${d.tier * 10}% value`, tone: 'ok' },
+  chest: { text: (d) => `Treasure chest: +${d.coins} coins`, tone: 'ok' },
+  'double-ore': { text: (d) => `Lucky! Double ${d.name}`, tone: 'ok' },
+  'item-used': { text: (d) => `${d.name} used`, tone: 'ok' },
+  'none-left': { text: (d) => `No ${d.name} left: buy more at the shop`, tone: 'warn' },
+  'not-needed': { text: (d) => `${d.name} not needed right now`, tone: 'warn' },
+  locked: { text: 'Find the Burst Drill relic first (Magma Belt)', tone: 'warn' },
+  cooldown: { text: (d) => `Burst Drill recharging: ${Math.ceil(d.left)} s`, tone: 'warn' },
+  'elevator-built': { text: (d) => `Elevator built: ${d.name}`, tone: 'ok' },
+  migrated: { text: 'New content: your world was regenerated. Cash, upgrades and stats are kept', tone: 'warn' },
 };
 
 export const HINTS = {
@@ -25,5 +36,8 @@ export const CONTROLS = [
   ['Shop (at base)', 'E or Enter'],
   ['Pause', 'Esc or P'],
   ['Emergency rescue', 'Hold R (empty tank)'],
+  ['Use item', '1 Dynamite, 2 Repair, 3 Fuel, 4 Teleport'],
+  ['Burst Drill (relic)', 'F'],
+  ['Elevator (build or ride)', 'E at a station'],
   ['Debug overlay', 'F3'],
 ];

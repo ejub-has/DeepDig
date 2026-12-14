@@ -4,19 +4,25 @@ import { ORES, ORE_KEYS } from '../data/ores.js';
 import { UPGRADES, MAX_TIER } from '../data/upgrades.js';
 import { PRICES } from '../data/prices.js';
 import { podStats, emptyCargo, spawnPosition } from './state.js';
+import { oreValueMul } from './progression.js';
 
 const wholeCash = (n) => Math.max(0, Math.floor(n));
 
-/** Itemized value of the current cargo. */
-export function cargoValue(cargo) {
+/** Unit price of an ore including quota buffs (FR-ACH-01), always whole coins. */
+export function orePrice(state, ore) {
+  return state ? Math.round(ORES[ore].price * oreValueMul(state, ore)) : ORES[ore].price;
+}
+
+/** Itemized value of the current cargo. @param {object} [state] for quota buffs */
+export function cargoValue(cargo, state) {
   const lines = ORE_KEYS.filter((k) => cargo[k] > 0)
-    .map((k) => ({ ore: k, count: cargo[k], price: ORES[k].price, total: cargo[k] * ORES[k].price }));
+    .map((k) => ({ ore: k, count: cargo[k], price: orePrice(state, k), total: cargo[k] * orePrice(state, k) }));
   return { lines, total: lines.reduce((s, l) => s + l.total, 0) };
 }
 
 /** Sell all cargo. @returns the itemized sale */
 export function sellAll(state) {
-  const sale = cargoValue(state.pod.cargo);
+  const sale = cargoValue(state.pod.cargo, state);
   state.cash = wholeCash(state.cash + sale.total);
   state.stats.cashEarned += sale.total;
   state.pod.cargo = emptyCargo();

@@ -4,6 +4,7 @@
 import { h, mount, ghost } from '../ui/dom.js';
 import { NOTICES, HINTS } from '../ui/text.js';
 import { HAZARDS } from '../data/prices.js';
+import { ITEMS, ITEM_KEYS } from '../data/items.js';
 
 const TOAST_MS = 2600;
 
@@ -22,6 +23,7 @@ export class HudScene extends Phaser.Scene {
       'pod-damaged': () => this.hurt(),
       'toggle-debug': () => { this.debugOn = !this.debugOn; },
       hint: (d) => this.hint(d.key),
+      relic: (d) => this.banner({ small: 'Relic found', name: d.name, sub: d.desc }),
     };
     for (const [k, fn] of Object.entries(on)) bus.on(k, fn);
     this.events.once('shutdown', () => {
@@ -40,7 +42,13 @@ export class HudScene extends Phaser.Scene {
     this.cargoEl = h('span.num', {}, '');
     this.cashEl = h('div.big.num', {}, '0');
     this.toasts = h('div.toasts');
-    this.prompt = h('div.toast.prompt', { hidden: true }, 'Press ', h('kbd', {}, 'E'), ' to open the shop');
+    this.promptText = h('span', {}, '');
+    this.prompt = h('div.toast.prompt', { hidden: true }, 'Press ', h('kbd', {}, 'E'), ' ', this.promptText);
+    this.heatEl = h('div.toast.bad.heat', { hidden: true }, 'Heat');
+    this.slots = ITEM_KEYS.map((k) => { const n = h('b.num', {}, '0'); return [k, n, h('div.slot', { title: ITEMS[k].name }, h('kbd', {}, ITEMS[k].key), h('span', {}, ITEMS[k].name), n)]; });
+    this.burstEl = h('b.num', {}, '');
+    this.burstSlot = h('div.slot', { hidden: true }, h('kbd', {}, 'F'), h('span', {}, 'Burst'), this.burstEl);
+    this.perkEl = h('div.toast.ok.perkbadge', { hidden: true }, '');
     this.rescueFill = h('i');
     this.rescue = h('div.card.rescue', { hidden: true, style: 'padding:12px 16px' },
       h('div', { style: 'margin-bottom:8px' }, 'Hold ', h('kbd', {}, 'R'), ' to call a rescue'), h('div.bar', {}, this.rescueFill));
@@ -54,6 +62,8 @@ export class HudScene extends Phaser.Scene {
         h('div', {}, h('div.spread.label', {}, h('span', {}, 'Hull'), this.hullEl), this.hullBar),
         h('div.spread.label', {}, h('span', {}, 'Cargo'), this.cargoEl)),
       h('div.card.cash', {}, h('div.label', {}, 'Cash'), this.cashEl),
+      h('div.inventory', {}, ...this.slots.map(([, , el]) => el), this.burstSlot),
+      this.heatEl, this.perkEl,
       this.toasts, this.prompt, this.rescue, this.debugEl, this.hintBox, this.fxLayer);
     mount(this.root);
     this.fpsAvg = 60;
@@ -73,7 +83,17 @@ export class HudScene extends Phaser.Scene {
     // Low fuel is shown, not only heard (NFR-ACC-06).
     this.fuelBar.className = `bar fuel${fs <= HAZARDS.lowFuelAlarm ? ' bad' : fs <= HAZARDS.lowFuelWarn ? ' warn' : ''}`;
     this.hullBar.className = `bar hull${hs <= HAZARDS.lowHullWarn ? ' bad' : ''}`;
-    this.prompt.hidden = !d.inShop;
+    const p = d.prompt;
+    this.prompt.hidden = !p;
+    if (p) this.set(this.promptText, p.kind === 'shop' ? 'to open the shop' : p.kind === 'ride' ? 'to ride the elevator'
+      : `to build the ${p.name} elevator (${p.cost.toLocaleString('en-US')})`);
+    for (const [k, n, el] of this.slots) { this.set(n, `×${d.items[k]}`); el.classList.toggle('empty', d.items[k] === 0); }
+    this.burstSlot.hidden = !d.burst;
+    if (d.burst) this.set(this.burstEl, d.burstCd > 0 ? `${Math.ceil(d.burstCd)}s` : 'ready');
+    this.heatEl.hidden = !(d.heat > 0);
+    if (d.heat > 0) this.set(this.heatEl, `Heat −${d.heat.toFixed(0)} hull/s`);
+    this.perkEl.hidden = !(d.perkPoints > 0);
+    if (d.perkPoints > 0) this.set(this.perkEl, `${d.perkPoints} perk point${d.perkPoints > 1 ? 's' : ''} to spend`);
     const showRescue = d.fuel <= 0 && d.depth > 0;
     this.rescue.hidden = !showRescue;
     if (showRescue) this.rescueFill.style.width = `${(d.rescueHold / 3) * 100}%`;
@@ -101,8 +121,8 @@ export class HudScene extends Phaser.Scene {
     setTimeout(() => node.remove(), TOAST_MS);
   }
 
-  banner({ index, name }) {
-    const node = h('div.banner', {}, h('small', {}, `Layer ${index + 1}`), h('b.grad', {}, name));
+  banner({ index, name, small, sub }) {
+    const node = h('div.banner', {}, h('small', {}, small ?? `Layer ${index + 1}`), h('b.grad', {}, name), sub ? h('small', {}, sub) : null);
     this.fxLayer.append(node);
     setTimeout(() => node.remove(), 2900);
   }

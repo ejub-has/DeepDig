@@ -47,7 +47,7 @@ test('hand-edited values out of range are rejected (NFR-SEC-04)', () => {
   const cases = [
     (d) => { d.cash = -5; }, (d) => { d.cash = 1.5; }, (d) => { d.upgrades.drill = 6; },
     (d) => { d.pod.x = 999; }, (d) => { d.pod.fuel = 1e6; }, (d) => { d.pod.cargo.gold = 99; },
-    (d) => { d.version = 2; }, (d) => { d.seed = 'x'; }, (d) => { d.changes = 'AAAA'; },
+    (d) => { d.version = 3; }, (d) => { d.seed = 'x'; }, (d) => { d.changes = 'AAAA'; },
     (d) => { d.flags.hints = null; }, (d) => { d.stats.ore = {}; },
   ];
   for (const mutate of cases) {
@@ -62,6 +62,33 @@ test('blocked storage: save reports failure, load reports none, no throw (NFR-RE
   assert.equal(saveGame(s, world, generated, blocked).ok, false);
   assert.equal(loadGame(blocked).status, 'none');
   assert.equal(storageSet('k', 'v', undefined), false);
+});
+
+test('a version 1 save migrates: progress kept, pod at base (FR-SAV-07)', () => {
+  const { s, world, generated } = game();
+  const v2 = serialize(s, world, generated);
+  const v1 = { ...structuredClone(v2), version: 1 };
+  delete v1.perks; delete v1.relics; delete v1.items; delete v1.elevators;
+  delete v1.stats.blocksMined; delete v1.stats.ore.fossil; delete v1.pod.cargo.fossil;
+  const res = parseSave(JSON.stringify(v1));
+  assert.equal(res.status, 'ok', res.reason);
+  assert.equal(res.migratedFrom, 1);
+  assert.equal(res.state.cash, 1234); assert.equal(res.state.upgrades.drill, 3);
+  assert.equal(res.state.pod.cargo.iron, 0);
+  assert.deepEqual(Buffer.from(res.world.tiles), Buffer.from(res.generated.tiles));
+});
+
+test('expansion fields round trip and are validated', () => {
+  const { s, world, generated } = game();
+  s.perks.sharp = true; s.relics.coil = true; s.items.dynamite = 2; s.elevators[2] = { x: 10.1, y: 130.2 };
+  const raw = JSON.stringify(serialize(s, world, generated));
+  const back = parseSave(raw);
+  assert.equal(back.status, 'ok', back.reason);
+  assert.deepEqual(back.state.elevators, { 2: { x: 10.1, y: 130.2 } });
+  for (const bad of [(d) => { d.perks.hack = true; }, (d) => { d.items.dynamite = 99; }, (d) => { d.elevators[9] = { x: 1, y: 1 }; }, (d) => { d.relics.coil = 'yes'; }]) {
+    const d = JSON.parse(raw); bad(d);
+    assert.equal(parseSave(JSON.stringify(d)).status, 'invalid');
+  }
 });
 
 test('settings fall back to defaults field by field', () => {

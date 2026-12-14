@@ -44,6 +44,8 @@ export class Session {
     const res = loadGame();
     if (res.status !== 'ok') return false;
     this.run = { state: res.state, world: res.world, generated: res.generated };
+    this.migrated = !!res.migratedFrom;
+    if (this.migrated) this.save();
     return true;
   }
 

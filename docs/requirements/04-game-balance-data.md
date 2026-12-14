@@ -186,3 +186,74 @@ flowchart LR
 3. Use a fixed seed for comparisons (FR-DBG-02).
 4. Prefer changing costs and densities before changing movement or fuel rates, because those affect feel.
 5. Re-run the target checks after each change.
+
+---
+
+## 11. Perks (expansion)
+
+| Milestone | Lifetime blocks mined | Points so far |
+|:---------:|----------------------:|--------------:|
+| 1 | 40 | 1 |
+| 2 | 120 | 2 |
+| 3 | 250 | 3 |
+| 4 | 450 | 4 |
+| 5 | 750 | 5 |
+| 6 | 1,200 | 6 |
+
+| Branch | Perk 1 | Perk 2 (needs perk 1) |
+|--------|--------|-----------------------|
+| Drill | Sharp Bit: dig time × 0.85 | Wide Bit: also clears plain rock on both sides of the dug tile |
+| Fortune | Prospector: 10% chance of double ore | Lucky Strike: chance rises to 25% |
+| Engine | Lean Mix: dig and thrust fuel × 0.85 | Heat Sink: heat damage × 0.5 |
+
+## 12. Ore quotas (expansion)
+
+| Ore | Tier 1 quota | Tier 2 quota | Buff per tier |
+|-----|-------------:|-------------:|:-------------:|
+| Copper | 60 | 200 | +10% value |
+| Iron | 50 | 150 | +10% value |
+| Silver | 40 | 120 | +10% value |
+| Gold | 25 | 80 | +10% value |
+| Crystal | 12 | 40 | +10% value |
+| Fossil | 10 | 30 | +10% value |
+
+## 13. Relics (expansion)
+
+| Relic | Layer | Effect |
+|-------|:-----:|--------|
+| Diamond Tip | 3 Stoneworks | Drill counts as one tier higher |
+| Cooling Coil | 4 Deep Rock | Immune to heat zones |
+| Burst Drill | 5 Magma Belt | F key: clear 3×3 around the pod, ore collected; cooldown 25 s |
+
+## 14. Heat and veins (expansion)
+
+| Item | Value |
+|------|-------|
+| Heat starts at depth | 260 m (Magma Belt) |
+| Heat drain, layer 5 / layer 6 | 2 / 4 hull per second |
+| Lava vein length | 1 to 3 tiles downward; seed chance divided by the mean length (2) so density holds |
+| Gas explosion radius | 1 tile (3×3), plain rock only |
+
+## 15. Secrets (expansion)
+
+| Item | Value |
+|------|-------|
+| Fossil ore | 90 coins, marker: bone (cross), layers 1 to 3, 3 veins per layer, 4 to 6 tiles each |
+| Ruins | 1 per layer in layers 2 to 5: 7 × 5 brick room (hardness 1.0, tier 1), chest inside |
+| Chest | 150 + 4 × depth coins, rounded down |
+
+## 16. Consumables and elevators (expansion)
+
+| Item | Price | Carry limit | Effect |
+|------|------:|:-----------:|--------|
+| Dynamite (key 1) | 60 | 5 | Clears 3×3 around the pod except bedrock, lava, relics and the Core Shard; ore inside is collected |
+| Repair Kit (key 2) | 90 | 3 | +50 hull |
+| Fuel Can (key 3) | 60 | 3 | +25 fuel |
+| Teleporter (key 4) | 150 | 2 | To the base, cargo kept |
+
+| Elevator station | Layer | Build cost |
+|------------------|:-----:|-----------:|
+| Stoneworks | 3 | 600 |
+| Deep Rock | 4 | 1,500 |
+| Magma Belt | 5 | 3,000 |
+| The Core | 6 | 5,000 |

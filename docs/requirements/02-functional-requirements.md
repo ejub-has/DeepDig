@@ -173,3 +173,39 @@ flowchart LR
 | FR-DBG-01 | S | F3 shall toggle a debug overlay with frames per second, frame time, pod position, tile coordinates, and seed. | Overlay matches known values |
 | FR-DBG-02 | S | URL parameters shall allow `?seed=NNN` and `?debug=1`. | Same seed in the URL gives the same world |
 | FR-DBG-03 | C | A debug time-scale control shall simulate low frame rates for testing frame-rate independence. | Pod speed stays equal at simulated 30 and 144 fps (NFR-PERF-02) |
+
+---
+
+## Expansion v1.1 (added 2026-12-14)
+
+**Ej's second feature list, turned into requirements. All are Should (S): they ship in v1.1 and never block a Must item. Numbers live in `04` sections 11 to 16.**
+
+```mermaid
+flowchart LR
+    M["Mining"] --> B["Blocks mined"] --> P["Perk points<br/>FR-PRK"]
+    M --> O["Ore mined"] --> A["Quota buffs<br/>FR-ACH"]
+    M --> R["Relics found"] --> T["Tools<br/>FR-RLC"]
+    C["Cash"] --> I["Consumables<br/>FR-ITM"]
+    C --> E["Elevators<br/>FR-ELV"]
+    U["Upgrade tiers"] --> V["Pod looks<br/>FR-VIS"]
+```
+
+| ID | Pri | Requirement | Acceptance criterion |
+|----|:---:|-------------|----------------------|
+| FR-PRK-01 | S | Lifetime blocks mined shall grant a perk point at each milestone in `04` section 11. | Point count equals the number of milestones passed |
+| FR-PRK-02 | S | Perks form three branches of two (Drill, Fortune, Engine); the second perk of a branch needs the first. Points are spent in the Perks panel (shop or pause). | A locked perk cannot be bought; a bought perk persists |
+| FR-PRK-03 | S | Perk effects: faster digging, a wider bit that also clears plain rock beside the dug tile, a seeded chance of double ore, lower fuel drain, less heat damage. | Each effect measurable in a test |
+| FR-ACH-01 | S | Mining set amounts of each ore shall unlock permanent value buffs for that ore (`04` section 12), announced by a notice and listed in the Records panel. | Sale price includes the buff after the quota |
+| FR-RLC-01 | S | Each world shall hide one relic per relic type at a seeded spot in its layer (`04` section 13). Digging it unlocks it for good. | Three relics generated per seed, in their layers |
+| FR-RLC-02 | S | Diamond Tip: drill counts one tier higher for tile requirements. Cooling Coil: immune to heat. Burst Drill: active tool (F) that clears the 3×3 around the pod, collecting ore, with a cooldown. | Each effect testable |
+| FR-VIS-01 | S | The pod sprite shall change with upgrade tiers: drill bit, armor plates, side tank, cargo box, thrusters. | Different tiers give visibly different sprites |
+| FR-BIO-01 | S | Each layer shall have its own tunnel color and terrain tint so depth reads at a glance. | Screenshot per layer differs |
+| FR-HAZ-06 | S | Heat zones: below the depth in `04` section 14, hull drains each second (no invulnerability window, shown in the HUD). Heat Sink halves it, Cooling Coil removes it. | Drain rate matches data |
+| FR-HAZ-07 | S | Gas pockets explode: besides the hull burst, plain rock in the 3×3 around the pocket is cleared. | Neighbors are air after a burst |
+| FR-HAZ-08 | S | Lava forms short vertical veins while layer lava density stays as configured (FR-WLD-04 still passes). | Density test passes; veins visible |
+| FR-SCR-01 | S | Each world shall hold buried ruins (brick rooms with a treasure chest) and fossil veins (diagonal lines of fossil ore), placed by seed (`04` section 15). | Present for every seed |
+| FR-SCR-02 | S | A chest pays coins scaled by depth when dug. Fossils go to cargo and sell like ore. | Cash and cargo change as configured |
+| FR-ITM-01 | S | The shop shall sell four consumables, each with a carry limit: Dynamite (3×3 blast that ignores drill tier), Repair Kit, Fuel Can, Teleporter (to the base, cargo kept). Keys 1 to 4 use them. | Each works once per item; counts persist |
+| FR-ELV-01 | S | From layer 3 down, the player may build one elevator station per layer where the pod stands (cost in `04` section 16, press E). | Station saved with its position |
+| FR-ELV-02 | S | Riding: E at a station, or the shop at the base, lists Surface and every built station; choosing one moves the pod there. | Pod arrives at the chosen station |
+| FR-SAV-07 | S | Save format version 2 holds the new fields. Version 1 saves migrate: progress kept, world regenerated, pod at the base, with a notice. | A v1 save loads without errors |

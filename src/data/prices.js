@@ -22,4 +22,7 @@ export const HAZARDS = Object.freeze({
   lowFuelWarn: 0.20,          // FR-ECO-09
   lowFuelAlarm: 0.10,
   lowHullWarn: 0.25,          // pod shows smoke below this share (FR-PLY-07)
+  heatDpsByLayer: [0, 0, 0, 0, 2, 4], // FR-HAZ-06: hull per second, by layer index
+  gasRadius: 1,               // FR-HAZ-07: 3x3 explosion
+  lavaVeinMax: 3,             // FR-HAZ-08: veins of 1..3 tiles downward
 });

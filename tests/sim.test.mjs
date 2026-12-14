@@ -156,7 +156,7 @@ test('destruction: cargo lost, 10% cash once, full hull at base (FR-ECO-07)', ()
 });
 
 test('fall from 30 m costs 20 hull (FR-PLY-06)', () => {
-  const w = airWorld(); const s = newGameState(1); s.pod.y = 300 - 30 - POD.height;
+  const w = airWorld(); const s = newGameState(1); s.relics.coil = true; s.pod.y = 300 - 30 - POD.height;
   run(s, w, NO_INPUT, 4, 60);
   assert.equal(s.pod.hull, 80);
 });

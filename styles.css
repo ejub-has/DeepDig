@@ -203,7 +203,7 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #ui .banner b { font: 32px/1.4 var(--px-title); background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--px-gold); text-shadow: 4px 4px 0 var(--px-black); }
 #ui .hint p { font-size: 22px; }
 #ui .hint .ghost, #ui .rescue kbd { width: auto; }
-#ui .debug { font: 22px/1.1 var(--px-body); color: var(--px-green); padding: 12px 14px; }
+#ui .debug { font: 22px/1.1 var(--px-body); color: var(--px-green); padding: 12px 14px; top: 168px; }
 #ui .hurt { box-shadow: inset 0 0 0 12px rgba(240,96,74,.8); }
 /* title screen */
 #ui .title-logo { font: 40px/1.3 var(--px-title); color: var(--px-ink); text-shadow: 4px 4px 0 var(--px-black); letter-spacing: 0; }
@@ -219,3 +219,33 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #ui .row button::before, #ui .up-row button::before { content: none !important; }
 #ui .row .btn { width: auto; border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); background: var(--px-panel); }
 #ui .row .btn:focus { border-color: var(--px-gold); }
+
+/* ---- expansion UI: inventory, heat, perks, shop tabs ---- */
+#ui .inventory { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; pointer-events: none; }
+#ui .slot { display: grid; justify-items: center; gap: 2px; min-width: 76px; padding: 6px 8px; background: var(--px-panel);
+  border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); font: 18px/1 var(--px-body); color: var(--px-dim); }
+#ui .slot .num { font: 16px var(--px-title); color: var(--px-gold); }
+#ui .slot.empty { border-color: #4a4180; } #ui .slot.empty .num { color: #6c6496; }
+#ui .slot kbd { font-size: 14px; padding: 0 4px; }
+#ui .heat { position: absolute; left: 16px; top: 236px; pointer-events: none; }
+#ui .perkbadge { position: absolute; right: 16px; top: 112px; pointer-events: none; }
+#ui .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 4px solid var(--px-ink); padding-bottom: 8px; }
+#ui .tabs .tab { width: auto; padding: 10px 12px; border: 3px solid #4a4180; border-radius: 0; background: var(--px-bg); color: var(--px-dim);
+  font: 16px/1.2 var(--px-title); text-transform: uppercase; box-shadow: none; cursor: pointer; }
+#ui .tabs .tab:hover, #ui .tabs .tab:focus-visible { color: var(--px-ink); border-color: var(--px-ink); outline: none; }
+#ui .tabs .tab.on { border-color: var(--px-gold); color: var(--px-gold); background: var(--px-black); }
+#ui .tabs .tab::before { content: none !important; }
+#ui .shop section.solo { background: var(--px-bg); border: 4px solid #2b2070; padding: 14px; display: grid; gap: 6px; }
+#ui .perk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#ui .perk-grid section { display: grid; gap: 10px; align-content: start; }
+#ui .perk { display: grid; gap: 6px; padding: 10px; border: 3px solid #4a4180; background: var(--px-panel); }
+#ui .perk.owned { border-color: var(--px-green); }
+#ui .perk b { font: 16px/1.3 var(--px-title); text-transform: uppercase; }
+#ui .perk .ghost { width: auto; border: 3px solid var(--px-ink); box-shadow: 4px 4px 0 var(--px-black); background: var(--px-panel); padding: 8px 12px; }
+#ui .perk .ghost::before { content: none !important; }
+#ui .perk .ghost:disabled { border-color: #4a4180; box-shadow: none; }
+#ui .badge { font: 16px var(--px-title); color: var(--px-green); }
+#ui .panel.wide { width: min(860px, 100%); }
+#ui .banner small + b + small { margin-top: 8px; text-transform: none; }
+.ore-dot.cross { clip-path: polygon(0 35%, 100% 35%, 100% 65%, 0 65%); }
+@media (max-width: 760px) { #ui .perk-grid { grid-template-columns: 1fr; } }

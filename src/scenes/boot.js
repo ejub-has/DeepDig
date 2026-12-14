@@ -1,7 +1,7 @@
 // Boot scene: turns the canvas-drawn art into textures, then shows the title (TC-08).
 
 import { drawTileset } from '../ui/art.js';
-import { drawPod, drawDrill, drawFlame, drawCracks, drawSky, drawBase, drawPixel } from '../ui/sprites.js';
+import { drawDrill, drawFlame, drawCracks, drawSky, drawBase, drawPixel, drawElevator } from '../ui/sprites.js';
 import { TILE_PX as S } from '../config.js';
 
 export class BootScene extends Phaser.Scene {
@@ -10,10 +10,10 @@ export class BootScene extends Phaser.Scene {
   create() {
     const tx = this.textures;
     tx.addCanvas('tiles', drawTileset());
-    tx.addCanvas('pod0', drawPod(0));
-    tx.addCanvas('pod1', drawPod(1));
-    tx.addCanvas('drill', drawDrill());
-    tx.addCanvas('flame', drawFlame());
+    for (let t = 1; t <= 5; t++) tx.addCanvas(`drill-${t}`, drawDrill(t));
+    tx.addCanvas('flame', drawFlame(false));
+    tx.addCanvas('flame-blue', drawFlame(true));
+    tx.addCanvas('elevator', drawElevator());
     tx.addCanvas('sky', drawSky());
     tx.addCanvas('base', drawBase());
     tx.addCanvas('px', drawPixel());

@@ -5,9 +5,12 @@ import { POD } from '../data/pod.js';
 import { HAZARDS } from '../data/prices.js';
 import { LAYERS } from '../data/layers.js';
 import { WORLD, BASE, SIM_HZ, MAX_FRAME_DT, AUTOSAVE_SECONDS } from '../config.js';
-import { podStats, cargoCount } from './state.js';
+import { podStats } from './state.js';
 import { stepPhysics, isGrounded } from './physics.js';
-import { digTarget, digInfo, digSeconds, completeDig } from './mining.js';
+import { digTarget, digInfo, digSeconds } from './mining.js';
+import { harvest, report, drillCan } from './harvest.js';
+import { mods } from './progression.js';
+import { PLAIN } from '../data/tiles.js';
 import { applyDamage, touchingLava, lavaTickDamage, fallDamage } from './hazards.js';
 import { applyRescue, applyDestruction } from './economy.js';
 import { layerIndexAt } from './worldgen.js';
@@ -58,16 +61,19 @@ export function advance(state, world, input, frameDt, emit) {
 export function tick(state, world, input, h, emit) {
   const { pod, rt } = state;
   const stats = podStats(state.upgrades);
+  const md = mods(state);
+  stats.drillTier += md.tierBonus;
   for (const k in rt.noticeCooldown) rt.noticeCooldown[k] -= h;
+  rt.burstCd = Math.max(0, rt.burstCd - h);
   rt.invuln = Math.max(0, rt.invuln - h);
   rt.grounded = isGrounded(world, pod);
   state.stats.timePlayed += h;
 
   if (handleRescue(state, input, h, emit)) return;
-  const locked = handleDig(state, world, input, stats, h, emit);
+  const locked = handleDig(state, world, input, stats, md, h, emit);
 
   const thrust = input.thrust && pod.fuel > 0 && !locked;
-  if (thrust) pod.fuel = Math.max(0, pod.fuel - stats.thrustFuel * h);
+  if (thrust) pod.fuel = Math.max(0, pod.fuel - stats.thrustFuel * md.fuelMul * h);
   rt.thrusting = thrust;
   rt.digging = locked;
   rt.moving = input.dirX !== 0 && !locked;
@@ -77,6 +83,7 @@ export function tick(state, world, input, h, emit) {
   const fd = fallDamage(landedSpeed);
   if (fd > 0) applyDamage(state, fd, 'fall', emit);
   if (touchingLava(world, pod)) applyDamage(state, lavaTickDamage(), 'lava', emit);
+  applyHeat(state, md, h);
 
   if (pod.hull <= 0) {
     const fee = applyDestruction(state);
@@ -99,8 +106,16 @@ function handleRescue(state, input, h, emit) {
   return true;
 }
 
+/** FR-HAZ-06: steady hull drain in hot layers; no invulnerability window. */
+function applyHeat(state, md, h) {
+  const li = layerIndexAt(Math.floor(podDepth(state.pod)));
+  const dps = md.heatImmune || li < 0 ? 0 : (HAZARDS.heatDpsByLayer[li] ?? 0) * md.heatMul;
+  state.rt.heat = dps;
+  if (dps > 0) state.pod.hull = Math.max(0, state.pod.hull - dps * h);
+}
+
 /** FR-DIG-01..06. @returns {boolean} true while the drill is working (pod locked) */
-function handleDig(state, world, input, stats, h, emit) {
+function handleDig(state, world, input, stats, md, h, emit) {
   const { pod, rt } = state;
   const target = digTarget(world, pod, input, rt.grounded);
   if (!target) { rt.dig = null; return false; }
@@ -111,12 +126,12 @@ function handleDig(state, world, input, stats, h, emit) {
 
   const d = rt.dig;
   if (!d || d.c !== target.c || d.r !== target.r) {
-    rt.dig = { ...target, progress: 0, time: digSeconds(info, stats.drill) };
+    rt.dig = { ...target, progress: 0, time: digSeconds(info, stats.drill) * md.digTimeMul };
     emit('dig-start', rt.dig);
   }
   const dig = rt.dig;
   dig.progress += h;
-  pod.fuel = Math.max(0, pod.fuel - POD.digFuelPerSecond * h);
+  pod.fuel = Math.max(0, pod.fuel - POD.digFuelPerSecond * md.fuelMul * h);
   if (dig.dir === 'down') {
     // Center over the column so the pod drops cleanly into the hole.
     const goal = dig.c + 0.5 - POD.width / 2;
@@ -126,16 +141,20 @@ function handleDig(state, world, input, stats, h, emit) {
   }
   if (dig.progress < dig.time) return true;
 
-  const res = completeDig(world, state, dig.c, dig.r, stats.cargoMax);
   rt.dig = null;
-  emit('tile-changed', { c: dig.c, r: dig.r, from: res.tile });
-  if (res.ore && !res.lost) emit('ore-collected', { ore: res.ore, cargo: cargoCount(pod.cargo) });
-  if (res.lost) notice(state, emit, 'cargo-full');
-  if (res.gas) applyDamage(state, HAZARDS.gasBurst, 'gas', emit);
-  if (res.core && !state.flags.coreRecovered) {
-    state.flags.coreRecovered = true;
-    emit('core-recovered');
+  const before = state.stats.blocksMined;
+  const results = [harvest(world, state, dig.c, dig.r, stats.cargoMax, md)];
+  if (md.wide) {
+    // Wide Bit (FR-PRK-03): plain rock on both sides across the dig direction goes too.
+    const side = dig.dir === 'down' ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]];
+    for (const [dc, dr] of side) {
+      const c = dig.c + dc, r = dig.r + dr;
+      if (PLAIN.has(world.get(c, r)) && drillCan(world, c, r, stats.drillTier)) {
+        results.push(harvest(world, state, c, r, stats.cargoMax, md));
+      }
+    }
   }
+  report(world, state, results, before, stats.cargoMax, md, emit);
   return false;
 }
 

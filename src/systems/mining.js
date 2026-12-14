@@ -6,7 +6,6 @@ import { POD } from '../data/pod.js';
 import { layerIndexAt } from './worldgen.js';
 import { depthOfRow } from './world.js';
 import { touchingSide } from './physics.js';
-import { cargoCount } from './state.js';
 
 const MAIN_OF = { dirt: T.DIRT, stone: T.STONE, 'stone+hardrock': T.STONE, hardrock: T.HARDROCK };
 
@@ -50,25 +49,4 @@ export function digTarget(world, pod, input, grounded) {
 export function digSeconds(info, drillPower) {
   if (info.hardness == null) return null;
   return info.hardness / drillPower;
-}
-
-/**
- * Remove a dug tile and apply what it yields (FR-DIG-03, -05, -06).
- * @returns {{ore:string|null, lost:boolean, gas:boolean, core:boolean}}
- */
-export function completeDig(world, state, c, r, cargoMax) {
-  const id = world.get(c, r);
-  const t = TILES[id];
-  world.set(c, r, T.AIR);
-  const out = { tile: id, ore: null, lost: false, gas: id === T.GAS, core: !!t.core };
-  if (t.ore) {
-    out.ore = t.ore;
-    if (cargoCount(state.pod.cargo) < cargoMax) {
-      state.pod.cargo[t.ore] += 1;
-      state.stats.ore[t.ore] += 1;
-    } else {
-      out.lost = true;
-    }
-  }
-  return out;
 }

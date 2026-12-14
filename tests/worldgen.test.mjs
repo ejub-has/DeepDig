@@ -65,3 +65,18 @@ test('exactly one Core Shard near the bottom, enclosed by hardrock', () => {
     for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1]]) assert.equal(world.get(core.c + dc, core.r + dr), T.HARDROCK);
   }
 });
+
+test('expansion features exist for every seed (FR-RLC-01, FR-SCR-01, FR-HAZ-08)', () => {
+  for (let s = 0; s < 10; s++) {
+    const { world, relics } = generateWorld(s * 101 + 3);
+    const count = (id) => world.tiles.filter((t) => t === id).length;
+    assert.equal(count(T.RELIC), 3);
+    assert.equal(count(T.CHEST), 4);
+    assert.ok(count(T.FOSSIL) >= 9, 'fossils');
+    assert.ok(count(T.BRICK) >= 60, 'ruins');
+    for (const [key, { r }] of Object.entries(relics)) {
+      const want = { diamond: 2, coil: 3, burst: 4 }[key];
+      assert.equal(layerIndexAt(r - WORLD.skyRows), want, key);
+    }
+  }
+});

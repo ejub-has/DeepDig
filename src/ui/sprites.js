@@ -8,19 +8,50 @@ function canvas(w, h) {
   return [cv, cv.getContext('2d')];
 }
 
-/** Pod body, two tread frames so movement is visible (FR-PLY-07). */
-export function drawPod(frame) {
+/** Hull colors by hull tier (FR-VIS-01): purple, then steel, then gold-trimmed teal. */
+const HULL_COLORS = [['#9b85ff', '#5b3fd6'], ['#a59bff', '#5a4ad0'], ['#8fb3ff', '#3f5bd6'], ['#5eead4', '#1f8f87'], ['#fde68a', '#c98a1e']];
+
+/**
+ * Pod body; parts change with upgrade tiers (FR-VIS-01).
+ * @param {number} frame tread frame 0 or 1 (FR-PLY-07)
+ * @param {{hull:number, fuel:number, cargo:number, engine:number}} up tiers 1..5
+ */
+export function drawPod(frame, up = { hull: 1, fuel: 1, cargo: 1, engine: 1 }) {
   const [cv, g] = canvas(S, S);
+  const [hi, lo] = HULL_COLORS[up.hull - 1];
+  // cargo box on the back (tier 2+), bigger with stripes at 4+
+  if (up.cargo >= 2) {
+    const big = up.cargo >= 4;
+    g.fillStyle = '#0b0c10'; g.fillRect(2, big ? 0 : 2, big ? 13 : 11, big ? 7 : 5);
+    g.fillStyle = '#b45309'; g.fillRect(3, big ? 1 : 3, big ? 11 : 9, big ? 5 : 3);
+    if (big) { g.fillStyle = '#fbbf24'; g.fillRect(5, 1, 2, 5); g.fillRect(10, 1, 2, 5); }
+  }
   // body
   g.fillStyle = '#0b0c10'; g.fillRect(3, 5, 26, 19);
   const grd = g.createLinearGradient(0, 6, 0, 24);
-  grd.addColorStop(0, '#9b85ff'); grd.addColorStop(1, '#5b3fd6');
+  grd.addColorStop(0, hi); grd.addColorStop(1, lo);
   g.fillStyle = grd; g.fillRect(4, 6, 24, 17);
   g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(4, 6, 24, 2);
+  // armor: rivets (2+), plate band (3+), gold trim (4+)
+  if (up.hull >= 2) { g.fillStyle = 'rgba(11,12,16,.55)'; for (const x of [6, 11]) g.fillRect(x, 19, 2, 2); }
+  if (up.hull >= 3) { g.fillStyle = 'rgba(11,12,16,.35)'; g.fillRect(4, 16, 24, 2); }
+  if (up.hull >= 4) { g.fillStyle = '#fcd34d'; g.fillRect(4, 22, 24, 1); g.fillRect(4, 6, 1, 17); }
+  // side fuel tank (2+), larger at 4+
+  if (up.fuel >= 2) {
+    const h = up.fuel >= 4 ? 12 : 8;
+    g.fillStyle = '#0b0c10'; g.fillRect(0, 22 - h, 5, h + 1);
+    g.fillStyle = up.fuel >= 4 ? '#22d3ee' : '#ef4444'; g.fillRect(1, 23 - h, 3, h - 1);
+  }
   // cockpit window
   g.fillStyle = '#0b0c10'; g.fillRect(15, 8, 11, 8);
   g.fillStyle = '#22d3ee'; g.fillRect(16, 9, 9, 6);
   g.fillStyle = '#cffafe'; g.fillRect(17, 10, 3, 2);
+  // thruster nozzles (engine 2+: one, 4+: two)
+  if (up.engine >= 2) {
+    g.fillStyle = '#6b7080';
+    g.fillRect(up.engine >= 4 ? 8 : 13, 21, 6, 2);
+    if (up.engine >= 4) g.fillRect(18, 21, 6, 2);
+  }
   // treads
   g.fillStyle = '#0b0c10'; g.fillRect(2, 23, 28, 8);
   g.fillStyle = '#3a3d4a'; g.fillRect(3, 24, 26, 6);
@@ -29,22 +60,36 @@ export function drawPod(frame) {
   return cv;
 }
 
-export function drawDrill() {
+/** Drill bit, bigger and brighter with each drill tier (FR-VIS-01). */
+const DRILL_COLORS = ['#d1d5db', '#e5e7eb', '#fcd34d', '#67e8f9', '#e879f9'];
+export function drawDrill(tier = 1) {
   const [cv, g] = canvas(16, 16);
+  const len = 11 + tier;           // 12..16 px
   g.fillStyle = '#0b0c10';
-  g.beginPath(); g.moveTo(0, 2); g.lineTo(16, 8); g.lineTo(0, 14); g.closePath(); g.fill();
-  g.fillStyle = '#d1d5db';
-  g.beginPath(); g.moveTo(1, 4); g.lineTo(13, 8); g.lineTo(1, 12); g.closePath(); g.fill();
-  g.fillStyle = '#6b7280'; g.fillRect(3, 6, 6, 1); g.fillRect(3, 9, 6, 1);
+  g.beginPath(); g.moveTo(0, 2); g.lineTo(len, 8); g.lineTo(0, 14); g.closePath(); g.fill();
+  g.fillStyle = DRILL_COLORS[tier - 1];
+  g.beginPath(); g.moveTo(1, 4); g.lineTo(len - 3, 8); g.lineTo(1, 12); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(11,12,16,.5)'; g.fillRect(3, 6, 6, 1); g.fillRect(3, 9, 6, 1);
   return cv;
 }
 
-export function drawFlame() {
+export function drawFlame(blue = false) {
   const [cv, g] = canvas(16, 16);
-  g.fillStyle = '#f97316';
+  g.fillStyle = blue ? '#3b82f6' : '#f97316';
   g.beginPath(); g.moveTo(2, 0); g.lineTo(14, 0); g.lineTo(8, 16); g.closePath(); g.fill();
-  g.fillStyle = '#fde047';
+  g.fillStyle = blue ? '#bae6fd' : '#fde047';
   g.beginPath(); g.moveTo(5, 0); g.lineTo(11, 0); g.lineTo(8, 9); g.closePath(); g.fill();
+  return cv;
+}
+
+/** Elevator station frame (FR-ELV-01). */
+export function drawElevator() {
+  const [cv, g] = canvas(S + 8, S + 16);
+  g.fillStyle = '#0b0c10'; g.fillRect(0, 0, S + 8, 6); g.fillRect(0, 0, 4, S + 16); g.fillRect(S + 4, 0, 4, S + 16);
+  g.fillStyle = '#fbbf24'; g.fillRect(1, 1, S + 6, 4);
+  g.fillStyle = '#6b7080'; g.fillRect(1, 6, 2, S + 10); g.fillRect(S + 5, 6, 2, S + 10);
+  g.fillStyle = 'rgba(251,191,36,.7)'; g.fillRect(S / 2 + 2, 6, 2, 10);
+  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fbbf24' : '#0b0c10'; g.fillRect(4 + i * 8, S + 12, 8, 4); }
   return cv;
 }
 

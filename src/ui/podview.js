@@ -4,16 +4,24 @@
 import { POD } from '../data/pod.js';
 import { HAZARDS } from '../data/prices.js';
 import { TILE_PX as S } from '../config.js';
+import { drawPod } from './sprites.js';
 
 export class PodView {
   constructor(scene) {
     this.scene = scene;
     this.flame = scene.add.image(0, 0, 'flame').setOrigin(0.5, 0).setVisible(false);
-    this.drill = scene.add.image(0, 0, 'drill').setOrigin(0, 0.5).setVisible(false);
-    this.body = scene.add.image(0, 0, 'pod0').setOrigin(0.5, 1);
+    this.drill = scene.add.image(0, 0, 'drill-1').setOrigin(0, 0.5).setVisible(false);
+    this.body = scene.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1);
     this.anchor = scene.add.rectangle(0, 0, 2, 2, 0, 0); // camera target at the pod center
     this.treadT = 0;
     this.smokeT = 0;
+  }
+
+  /** Texture for these upgrade tiers and tread frame, drawn on first use (FR-VIS-01). */
+  podTexture(up, frame) {
+    const key = `pod-${up.hull}${up.fuel}${up.cargo}${up.engine}-${frame}`;
+    if (!this.scene.textures.exists(key)) this.scene.textures.addCanvas(key, drawPod(frame, up));
+    return key;
   }
 
   /**
@@ -32,7 +40,10 @@ export class PodView {
     this.anchor.setPosition(cx, bottom - (POD.height * S) / 2);
 
     if (rt.moving && rt.grounded) this.treadT += dt;
-    this.body.setTexture(Math.floor(this.treadT * 12) % 2 ? 'pod1' : 'pod0');
+    const up = state.upgrades;
+    this.body.setTexture(this.podTexture(up, Math.floor(this.treadT * 12) % 2));
+    this.drill.setTexture(`drill-${up.drill}`);
+    this.flame.setTexture(up.engine >= 4 ? 'flame-blue' : 'flame');
     // One dim pulse per hit: at most 2 per second even in lava (NFR-ACC-04).
     this.body.setAlpha(rt.invuln > 0 ? 0.45 : 1);
 

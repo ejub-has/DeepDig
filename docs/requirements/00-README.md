@@ -148,3 +148,4 @@ flowchart TD
 |:-------:|------|--------|
 | 0.1 | 2026-12-14 | First draft of all eight files |
 | 0.2 | 2026-12-14 | Decisions D-01 to D-10 taken (log in `07`); build started in `app/` |
+| 0.3 | 2026-12-14 | Expansion v1.1 from Ej's list: perks, quotas, relics, pod looks, biomes, heat, secrets, consumables, elevators, save v2 (`02` expansion section, `04` sections 11 to 16) |
