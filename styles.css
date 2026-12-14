@@ -203,6 +203,8 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #ui .banner b { font: 32px/1.4 var(--px-title); background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--px-gold); text-shadow: 4px 4px 0 var(--px-black); }
 #ui .hint p { font-size: 22px; }
 #ui .hint .ghost, #ui .rescue kbd { width: auto; }
+/* The HUD layer ignores the mouse so clicks reach the game; the hint card has buttons, so it takes clicks (G-39). */
+#ui .hint { pointer-events: auto; }
 #ui .debug { font: 22px/1.1 var(--px-body); color: var(--px-green); padding: 12px 14px; top: 168px; }
 #ui .hurt { box-shadow: inset 0 0 0 12px rgba(240,96,74,.8); }
 /* title screen */
