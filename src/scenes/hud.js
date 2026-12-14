@@ -27,6 +27,7 @@ export class HudScene extends Phaser.Scene {
       'pod-damaged': () => this.hurt(),
       'toggle-debug': () => { this.debugOn = !this.debugOn; },
       hint: (d) => this.hint(d.key),
+      'hint-close': () => this.hintBox.replaceChildren(),
       relic: (d) => this.banner({ small: 'Relic found', name: d.name, sub: d.desc }),
     };
     for (const [k, fn] of Object.entries(on)) bus.on(k, fn);
@@ -166,9 +167,10 @@ export class HudScene extends Phaser.Scene {
   hint(key) {
     const def = HINTS[key];
     const close = () => card.remove();
-    const card = h('div.card.hint', {},
+    // Inline pointer-events too, so the buttons work even if an old cached stylesheet is loaded (G-40).
+    const card = h('div.card.hint', { style: 'pointer-events:auto' },
       h('h3', {}, def.title), h('p', {}, def.text),
-      h('div.row', {}, ghost('Got it', close, { class: 'small', tabindex: '-1' }),
+      h('div.row', {}, ghost('Got it (H)', close, { class: 'small', tabindex: '-1' }),
         ghost('Turn off hints', () => { this.session.updateSettings({ hints: false }); close(); }, { class: 'small', tabindex: '-1' })));
     this.hintBox.replaceChildren(card);
     setTimeout(close, 12000);

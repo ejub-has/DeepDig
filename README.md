@@ -6,7 +6,7 @@
 |:--|:--|
 | **Status** | 🔄 v0.8.0: game complete plus expansions (perks, relics, gadgets, elevators, biomes, music, interface size), playable on phones. M6 release checks partly done |
 | **Stack** | JavaScript modules, Phaser 4.3.0 (vendored), no build step |
-| **Tests** | `npm test`: 56 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
+| **Tests** | `npm test`: 57 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
 
 ## Play it
@@ -41,6 +41,7 @@ Useful URL options: `?seed=12345` for a fixed world, `?debug=1` for the debug ov
 | Burst Drill (relic) | <kbd>F</kbd> |
 | Pause (Settings has music, volume and interface size) | <kbd>Esc</kbd> or <kbd>P</kbd> |
 | Emergency rescue (empty tank) | hold <kbd>R</kbd> for 3 s |
+| Close a hint (or click Got it / Turn off hints) | <kbd>H</kbd> |
 | Debug overlay | <kbd>F3</kbd> |
 
 ## How it fits together
