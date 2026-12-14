@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+<title>Deep Dig</title>
+<meta name="description" content="Dig down, collect ore, get back before the fuel runs out.">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=1.0.0">
+</head>
+<body>
+<main id="stage" aria-label="Deep Dig game">
+  <div id="game"></div>
+  <div id="ui" aria-live="polite"></div>
+</main>
+<noscript><p class="fatal">Deep Dig needs JavaScript.</p></noscript>
+<script src="vendor/phaser.min.js?v=4.3.0"></script>
+<script type="module" src="src/main.js?v=1.0.0"></script>
+</body>
+</html>

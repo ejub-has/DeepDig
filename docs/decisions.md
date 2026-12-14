@@ -1,0 +1,56 @@
+# Decisions
+
+**Every open question answered without waiting for input, as Ej asked on 2026-12-14. Each row says what was chosen and why.**
+
+| | |
+|:--|:--|
+| **Status** | ✅ In effect from 2026-12-14 (before M1) |
+| **Scope** | D-01 to D-10 from `requirements/07-open-decisions-and-risks.md`, plus G-01 to G-15: gaps found while building |
+| **Rule** | ⚠️ marks a choice that differs from the recommended default or from a constraint in `05`. Those are listed first in the summary. |
+
+## Summary
+
+```mermaid
+flowchart LR
+    A["D-01 to D-10<br/>open decisions"] --> B["8 take the<br/>recommended default"]
+    A --> C["2 differ ⚠️<br/>D-04 collision, D-06 art"]
+    G["G-01 to G-15<br/>gaps found while building"] --> E["3 differ from 05 ⚠️<br/>G-04 sound, G-05 UI, G-12 hosting"]
+```
+
+> [!IMPORTANT]
+> **Deviations to review.** D-04 (own grid collision instead of framework physics), D-06 (art drawn in code instead of a PNG tileset), G-04 (synthesized sound instead of OGG and MP3 files), G-05 (menus built as HTML overlays), and G-12 (no GitHub repository yet, so no live URL). Each is reversible and explained below.
+
+## Open decisions (D-xx)
+
+| ID | Decision | Choice | Why |
+|----|----------|:------:|-----|
+| D-01 | Title and repo name | (c) temporary | "Deep Dig" stays the working title. Check for name clashes before release (M6). Storage keys keep the `deepdig.` prefix. |
+| D-02 | Framework version | (a) Phaser 4.3.0 | Latest release on npm on 2026-12-14 (released 2026-12-10). Every API the game uses worked on the first run, so no fallback to 3.x was needed. |
+| D-03 | Framework delivery | (a) vendored | `vendor/phaser.min.js`, 1.56 MB, SHA-256 in `vendor/VERSION.txt`. No third-party request at runtime (NFR-SEC-01/02). |
+| D-04 ⚠️ | Collision | (b) own grid collision | The rules must run without the framework (NFR-MNT-02), so collision is a 70-line plain function in `src/systems/physics.js`. That lets the Node tests prove "no tunneling at 30 and 144 fps" (FR-PLY-04) and "same distance at any frame rate" (NFR-PERF-02) automatically. The world array is read directly, so TC-13 holds by construction. The 5 to 10 extra hours did not apply here. |
+| D-05 | How the game ends | (a) Core Shard, then continue | Finite and testable (PT-05). |
+| D-06 ⚠️ | Art | original art drawn in code | Tiles, pod and effects are drawn with the canvas API at startup (`src/ui/art.js`, `src/ui/sprites.js`). Zero licensing risk (NFR-LIC-01), no image downloads, and ores carry shapes from the start (NFR-ACC-02). This differs from TC-18 (PNG files); the canvases can be exported to PNG later if wanted. |
+| D-07 | Destruction penalty | (a) cargo + 10% cash | As in FR-ECO-07. |
+| D-08 | Mobile and touch | (a) out of scope | Keyboard only in v1. |
+| D-09 | World size | (a) 64 × 410 | Save stays about 4.6 KB. |
+| D-10 | Language | (a) JavaScript | No build step (TC-03). |
+
+## Gaps found while building (G-xx)
+
+| ID | Question the docs left open | Choice | Why |
+|----|-----------------------------|--------|-----|
+| G-01 | When can the pod dig sideways? | Only when standing on ground and pressed against the wall. Digging down slides the pod over the tile's column. | The pod (0.8 × 0.8 m) then always fits the hole it makes, so it never wedges between rows. |
+| G-02 | How to make 30, 60 and 144 fps behave the same | Fixed 240 Hz simulation step inside the 50 ms frame cap | Results are identical, not just close. Tests show under 2% difference (NFR-PERF-02). |
+| G-03 | Soft-lock: at the base with no fuel and no cash | The shop tops the tank up to 25% for free when the player cannot afford fuel | Without it, a broke player with an empty tank at the surface is stuck forever, which breaks PT-06. Value in `src/data/prices.js`. |
+| G-04 ⚠️ | Sound files (TC-16 asks for OGG and MP3) | Effects synthesized live with the Web Audio API (`src/systems/audio.js`) | Original by construction, no files to license or download, and it starts only after the first key or click (FR-AUD-02). |
+| G-05 ⚠️ | How to style menus, shop and HUD | HTML overlays owned by Phaser overlay scenes (Hud, Shop, Pause, Ending), styled with the dark-glass `ui-design` skill | Real buttons give keyboard and mouse use for free (FR-UI-06), crisp 16 px text at any size (NFR-ACC-03), and the glass look. The scene structure of TC-08 is kept. |
+| G-06 | Lava damage per second vs the 0.5 s invulnerability | Lava is solid; contact deals 10 hull per 0.5 s window | Exactly 20 hull per second and still "two hits in the window are one event" (FR-HAZ-04). |
+| G-07 | Effect of tank and hull upgrades on current values | Tank keeps current fuel; hull upgrade adds the new points | A hull purchase is felt at once; fuel still has to be bought. |
+| G-08 | Save format for changed tiles | Base64 bitset of tiles dug to air | Constant 4.4 KB whatever the player digs. |
+| G-09 | Can the player dig under the shop? | No: the landing pad (columns 9 to 18 at ground level) is bedrock, and columns 0 and 63 are bedrock walls | The shop always has a floor; edges are visible. |
+| G-10 | Keyboard handling | Own held-key module (`src/systems/input.js`), Phaser keyboard and audio turned off | One place for key state; most recent direction wins (FR-INP-02); keys are released when the tab loses focus. |
+| G-11 | Boulders (FR-HAZ-03, Should) | Not built | Second on the cut line in `06`. Tile ID 13 is reserved. |
+| G-12 ⚠️ | Hosting (NFR-HOST-01/02, TC-19/20) | Code lives in `/mnt/project-files/app/` with a local Git history and tags; no GitHub repository yet | No repository was attached to this project. Pushing this folder to a GitHub repository and turning on Pages (branch `main`, root) makes it live; `.nojekyll` is included. |
+| G-13 | Gas pocket hardness in the mixed layer 4 | Uses stone | The layer is mostly stone at its top. |
+| G-14 | Hints | Three hints (dig, sell, fuel), each once per save; can be turned off in Settings or on the hint card | FR-UI-07 and SC-01. |
+| G-15 | Smallest text | 16 px everywhere in the UI | NFR-ACC-03 at 1080p. |

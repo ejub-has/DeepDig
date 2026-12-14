@@ -1,0 +1,126 @@
+// HUD overlay scene (FR-UI-01, FR-UI-09, FR-PRG-01, FR-DBG-01). It listens to events only and
+// never reads game objects directly (TC-11).
+
+import { h, mount, ghost } from '../ui/dom.js';
+import { NOTICES, HINTS } from '../ui/text.js';
+import { HAZARDS } from '../data/prices.js';
+
+const TOAST_MS = 2600;
+
+export class HudScene extends Phaser.Scene {
+  constructor() { super('Hud'); }
+
+  create() {
+    this.session = this.registry.get('session');
+    this.debugOn = this.session.debug;
+    this.build();
+    const bus = this.game.events;
+    const on = {
+      'hud-frame': (d) => this.frame(d),
+      notice: (d) => this.toast(d),
+      'layer-entered': (d) => this.banner(d),
+      'pod-damaged': () => this.hurt(),
+      'toggle-debug': () => { this.debugOn = !this.debugOn; },
+      hint: (d) => this.hint(d.key),
+    };
+    for (const [k, fn] of Object.entries(on)) bus.on(k, fn);
+    this.events.once('shutdown', () => {
+      for (const [k, fn] of Object.entries(on)) bus.off(k, fn);
+      this.root.remove();
+    });
+  }
+
+  build() {
+    const bar = (cls) => { const i = h('i'); return [h(`div.bar.${cls}`, {}, i), i]; };
+    [this.fuelBar, this.fuelFill] = bar('fuel');
+    [this.hullBar, this.hullFill] = bar('hull');
+    this.depthEl = h('div.big.num', {}, '0 m');
+    this.fuelEl = h('span.num', {}, '');
+    this.hullEl = h('span.num', {}, '');
+    this.cargoEl = h('span.num', {}, '');
+    this.cashEl = h('div.big.num', {}, '0');
+    this.toasts = h('div.toasts');
+    this.prompt = h('div.toast.prompt', { hidden: true }, 'Press ', h('kbd', {}, 'E'), ' to open the shop');
+    this.rescueFill = h('i');
+    this.rescue = h('div.card.rescue', { hidden: true, style: 'padding:12px 16px' },
+      h('div', { style: 'margin-bottom:8px' }, 'Hold ', h('kbd', {}, 'R'), ' to call a rescue'), h('div.bar', {}, this.rescueFill));
+    this.debugEl = h('div.card.debug', { hidden: true });
+    this.hintBox = h('div');
+    this.fxLayer = h('div');
+    this.root = h('div', { style: 'position:absolute;inset:0;pointer-events:none' },
+      h('div.hud', { role: 'status' },
+        h('div', {}, h('div.label', {}, 'Depth'), this.depthEl),
+        h('div', {}, h('div.spread.label', {}, h('span', {}, 'Fuel'), this.fuelEl), this.fuelBar),
+        h('div', {}, h('div.spread.label', {}, h('span', {}, 'Hull'), this.hullEl), this.hullBar),
+        h('div.spread.label', {}, h('span', {}, 'Cargo'), this.cargoEl)),
+      h('div.card.cash', {}, h('div.label', {}, 'Cash'), this.cashEl),
+      this.toasts, this.prompt, this.rescue, this.debugEl, this.hintBox, this.fxLayer);
+    mount(this.root);
+    this.fpsAvg = 60;
+  }
+
+  set(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  frame(d) {
+    this.set(this.depthEl, `${Math.max(0, Math.floor(d.depth))} m`);
+    this.set(this.fuelEl, `${d.fuel.toFixed(1)} / ${d.fuelMax}`);
+    this.set(this.hullEl, `${Math.ceil(d.hull)} / ${d.hullMax}`);
+    this.set(this.cargoEl, `${d.cargo} / ${d.cargoMax}`);
+    this.set(this.cashEl, d.cash.toLocaleString('en-US'));
+    const fs = d.fuel / d.fuelMax, hs = d.hull / d.hullMax;
+    this.fuelFill.style.width = `${fs * 100}%`;
+    this.hullFill.style.width = `${hs * 100}%`;
+    // Low fuel is shown, not only heard (NFR-ACC-06).
+    this.fuelBar.className = `bar fuel${fs <= HAZARDS.lowFuelAlarm ? ' bad' : fs <= HAZARDS.lowFuelWarn ? ' warn' : ''}`;
+    this.hullBar.className = `bar hull${hs <= HAZARDS.lowHullWarn ? ' bad' : ''}`;
+    this.prompt.hidden = !d.inShop;
+    const showRescue = d.fuel <= 0 && d.depth > 0;
+    this.rescue.hidden = !showRescue;
+    if (showRescue) this.rescueFill.style.width = `${(d.rescueHold / 3) * 100}%`;
+
+    this.fpsAvg += (1000 / Math.max(1, d.frameMs) - this.fpsAvg) * 0.05;
+    const showDbg = this.debugOn || this.session.settings.showFps;
+    this.debugEl.hidden = !showDbg;
+    if (showDbg) {
+      const lines = [`FPS   ${this.fpsAvg.toFixed(0)}`, `frame ${d.frameMs.toFixed(1)} ms`];
+      if (this.debugOn) {
+        lines.push(`pos   ${d.pos.x.toFixed(2)}, ${d.pos.y.toFixed(2)}`,
+          `tile  ${Math.floor(d.pos.x + 0.4)}, ${Math.floor(d.pos.y + 0.4)}`, `seed  ${d.seed}`);
+      }
+      this.set(this.debugEl, lines.join('\n'));
+    }
+  }
+
+  toast({ key, ...data }) {
+    const def = NOTICES[key];
+    if (!def) return;
+    const text = typeof def.text === 'function' ? def.text(data) : def.text;
+    const node = h(`div.toast.${def.tone}`, { role: 'alert' }, text);
+    this.toasts.append(node);
+    while (this.toasts.children.length > 4) this.toasts.firstChild.remove();
+    setTimeout(() => node.remove(), TOAST_MS);
+  }
+
+  banner({ index, name }) {
+    const node = h('div.banner', {}, h('small', {}, `Layer ${index + 1}`), h('b.grad', {}, name));
+    this.fxLayer.append(node);
+    setTimeout(() => node.remove(), 2900);
+  }
+
+  hurt() {
+    const node = h('div.hurt');
+    this.fxLayer.append(node);
+    setTimeout(() => node.remove(), 520);
+  }
+
+  hint(key) {
+    const def = HINTS[key];
+    const close = () => card.remove();
+    const card = h('div.card.hint', {},
+      h('h3', {}, def.title), h('p', {}, def.text),
+      h('div.row', {}, ghost('Got it', close, { class: 'small', tabindex: '-1' }),
+        ghost('Turn off hints', () => { this.session.updateSettings({ hints: false }); close(); }, { class: 'small', tabindex: '-1' })));
+    this.hintBox.replaceChildren(card);
+    setTimeout(close, 12000);
+  }
+}
