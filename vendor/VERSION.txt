@@ -1,0 +1,5 @@
+Phaser 4.3.0 (released 2026-12-10), file dist/phaser.min.js
+Source: https://registry.npmjs.org/phaser/-/phaser-4.3.0.tgz (npm package "phaser", latest tag on 2026-12-14)
+SHA-256: 6b0258dbe3caae278134e43b08d69820a9723ab1ae82c4ac365d9b839ad3131c
+License: MIT (Phaser Studio Inc.)
+Size: 1,561,258 bytes (within the 5 MB first-load budget, NFR-PERF-05)
