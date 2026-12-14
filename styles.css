@@ -249,3 +249,22 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #ui .banner small + b + small { margin-top: 8px; text-transform: none; }
 .ore-dot.cross { clip-path: polygon(0 35%, 100% 35%, 100% 65%, 0 65%); }
 @media (max-width: 760px) { #ui .perk-grid { grid-template-columns: 1fr; } }
+
+/* ---- layer minimap (FR-UI-10) ---- */
+#ui .layermap { position: relative; display: flex; height: 12px; margin-top: 4px; border: 2px solid var(--px-ink); background: var(--px-black); }
+#ui .layermap .seg { display: block; opacity: .45; border-right: 2px solid var(--px-black); }
+#ui .layermap .seg:last-of-type { border-right: 0; }
+#ui .layermap .seg.on { opacity: 1; }
+#ui .layermap .l0 { background: #8a5a2b; } #ui .layermap .l1 { background: #b0703c; } #ui .layermap .l2 { background: #8a8f99; }
+#ui .layermap .l3 { background: #5c6170; } #ui .layermap .l4 { background: #e0561b; } #ui .layermap .l5 { background: #e11d48; }
+#ui .layermap .marker { position: absolute; top: -6px; width: 4px; height: 20px; margin-left: -2px; background: var(--px-gold); box-shadow: 2px 0 0 var(--px-black); }
+
+/* ---- interface size (FR-UI-11): overlays are laid out at 1/scale and scaled back up ---- */
+#ui { width: calc(100% / var(--ui-scale, 1)); height: calc(100% / var(--ui-scale, 1)); right: auto; bottom: auto;
+  transform: scale(var(--ui-scale, 1)); transform-origin: 0 0; }
+#ui .choices { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+#ui .choices .choice { width: auto; padding: 8px 10px; border: 3px solid #4a4180; border-radius: 0; background: var(--px-bg);
+  color: var(--px-dim); font: 22px/1.1 var(--px-body); box-shadow: none; cursor: pointer; }
+#ui .choices .choice::before { content: none !important; }
+#ui .choices .choice.on { border-color: var(--px-gold); color: var(--px-gold); background: var(--px-black); }
+#ui .choices .choice:hover, #ui .choices .choice:focus-visible { border-color: var(--px-ink); color: var(--px-ink); outline: none; }

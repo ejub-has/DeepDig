@@ -48,7 +48,7 @@ export function newGameState(seed) {
     cash: PRICES.startingCash,
     upgrades,
     stats: { maxDepth: 0, cashEarned: 0, ore: emptyCargo(), timePlayed: 0, rescues: 0, destructions: 0, blocksMined: 0 },
-    flags: { hints: { dig: false, sell: false, fuel: false }, endingReached: false, coreRecovered: false },
+    flags: { hints: { dig: false, sell: false, fuel: false }, endingReached: false, coreRecovered: false, layerSeen: -1 },
     perks: {},
     relics: {},
     items: emptyItems(),

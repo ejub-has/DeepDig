@@ -109,10 +109,18 @@ export class GameScene extends Phaser.Scene {
     if (cargoCount(state.pod.cargo) > 0) this.maybeHint('sell');
     if (state.pod.fuel < stats.fuelMax * 0.5) this.maybeHint('fuel');
 
+    this.emitHud(delta);
+  }
+
+  /** Send the HUD a fresh frame. Overlays call this too, so the HUD stays current while the game
+   *  scene is paused behind the shop (G-33). */
+  emitHud(frameMs = 16.7) {
+    const { state } = this;
+    const stats = podStats(state.upgrades);
     this.bus.emit('hud-frame', {
       depth: podDepth(state.pod), fuel: state.pod.fuel, fuelMax: stats.fuelMax, hull: state.pod.hull,
       hullMax: stats.hullMax, cargo: cargoCount(state.pod.cargo), cargoMax: stats.cargoMax, cash: state.cash,
-      inShop: inShopZone(state.pod), rescueHold: state.rt.rescueHold, frameMs: delta,
+      inShop: inShopZone(state.pod), rescueHold: state.rt.rescueHold, frameMs,
       pos: { x: state.pod.x, y: state.pod.y }, seed: state.seed,
       items: state.items, heat: state.rt.heat, burst: !!state.relics.burst, burstCd: state.rt.burstCd,
       perkPoints: perkPoints(state), prompt: this.promptFor(state),
@@ -203,7 +211,7 @@ export class GameScene extends Phaser.Scene {
       case 'pod-destroyed': this.notice('destroyed', d); this.session.save(); break;
       case 'rescued': this.notice('rescued', d); this.session.save(); break;
       case 'low-fuel': sound.play('alarm'); this.notice(`low-fuel-${d.level}`); break;
-      case 'layer-entered': sound.play('layer'); break;
+      case 'layer-entered': if (d.first) sound.play('layer'); break;
       case 'autosave-due': this.saveNow(); break;
       case 'core-recovered':
         sound.play('win');

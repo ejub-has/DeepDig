@@ -209,3 +209,13 @@ flowchart LR
 | FR-ELV-01 | S | From layer 3 down, the player may build one elevator station per layer where the pod stands (cost in `04` section 16, press E). | Station saved with its position |
 | FR-ELV-02 | S | Riding: E at a station, or the shop at the base, lists Surface and every built station; choosing one moves the pod there. | Pod arrives at the chosen station |
 | FR-SAV-07 | S | Save format version 2 holds the new fields. Version 1 saves migrate: progress kept, world regenerated, pod at the base, with a notice. | A v1 save loads without errors |
+
+### Batch 2 (v1.2, Ej's list of 2026-12-14)
+
+| ID | Pri | Requirement | Acceptance |
+|----|-----|-------------|------------|
+| FR-PRK-03a | S | Amends FR-PRK-03: when digging sideways, the Wide Bit clears only the plain block above the dug tile, never the one below. Digging down still clears left and right. | Below-tile untouched in a sideways dig |
+| FR-UI-10 | S | The layer banner and its sound play only the first time a layer is reached in a save. The HUD always shows the current layer: name, number and a small depth strip with one segment per layer. | No banner on a second visit; strip marker moves with depth |
+| FR-UI-11 | S | Settings shall offer an interface size of Small, Medium or Large that scales every overlay (HUD, menus, shop) and persists. | Size survives reload |
+| FR-AUD-05 | S | Background music: two original cheerful town-style themes, synthesized live. Settings offer Both (alternating), either theme alone, or Off, plus a music volume. Master volume and mute also apply. Music does not change by layer (FR-AUD-03 stays unbuilt). | Choice and volume survive reload; Off stops it |
+| FR-UI-12 | S | The HUD (cash, fuel, hull, cargo) shall update while the shop or elevator menu is open. | HUD changes right after a purchase |

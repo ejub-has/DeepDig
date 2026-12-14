@@ -39,6 +39,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   render() {
+    this.scene.get('Game')?.emitHud?.();
     const focusedId = document.activeElement?.dataset?.id;
     const s = this.state;
     const ctx = { state: s, stats: podStats(s.upgrades), act: (fn, snd) => this.act(fn, snd) };

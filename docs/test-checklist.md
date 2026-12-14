@@ -92,6 +92,11 @@
 | FR-ITM-01 | Buy and use the four items; denial reasons | 🤖 ✅ · 👀 ✅ teleport in browser |
 | FR-ELV-01/02 | Build station in its layer; ride from base | 🤖 ✅ · 👀 ✅ in browser |
 | FR-SAV-07 | v1 save migrates to v2 | 🤖 ✅ · 👀 ✅ notice shown |
+| FR-PRK-03a | Wide Bit side dig keeps the floor | 🤖 ✅ |
+| FR-UI-10 | Layer banner on first visit only; HUD layer strip | 🤖 ✅ · 👀 ✅ headless |
+| FR-UI-11 | Interface size Small, Medium, Large | 🤖 ✅ settings · 👀 ✅ headless |
+| FR-AUD-05 | Two themes, choice, volume, Off | 🤖 ✅ song data · 👀 ✅ scheduler runs, Off stops it · 👂 needs a human listen |
+| FR-UI-12 | HUD live behind the shop | 👀 ✅ hull and cash changed after a repair |
 | NFR-MNT-01 | Layout as in `05`, no file over about 300 lines | ✅ largest file 241 lines |
 | NFR-MNT-02 | Rules import nothing from the framework | ✅ `src/systems/` and `src/data/` never touch Phaser |
 | NFR-MNT-03 | Tunable numbers only in `src/data/` | ✅ |

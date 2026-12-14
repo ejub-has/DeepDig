@@ -5,6 +5,9 @@ import { h, mount, ghost } from '../ui/dom.js';
 import { NOTICES, HINTS } from '../ui/text.js';
 import { HAZARDS } from '../data/prices.js';
 import { ITEMS, ITEM_KEYS } from '../data/items.js';
+import { LAYERS } from '../data/layers.js';
+
+const WORLD_DEPTH = LAYERS[LAYERS.length - 1].to;
 
 const TOAST_MS = 2600;
 
@@ -19,7 +22,7 @@ export class HudScene extends Phaser.Scene {
     const on = {
       'hud-frame': (d) => this.frame(d),
       notice: (d) => this.toast(d),
-      'layer-entered': (d) => this.banner(d),
+      'layer-entered': (d) => { if (d.first) this.banner(d); },
       'pod-damaged': () => this.hurt(),
       'toggle-debug': () => { this.debugOn = !this.debugOn; },
       hint: (d) => this.hint(d.key),
@@ -41,6 +44,12 @@ export class HudScene extends Phaser.Scene {
     this.hullEl = h('span.num', {}, '');
     this.cargoEl = h('span.num', {}, '');
     this.cashEl = h('div.big.num', {}, '0');
+    // Layer minimap (FR-UI-10): one strip segment per layer, a marker at the pod's depth.
+    this.layerName = h('span', {}, 'Surface');
+    this.layerNum = h('span.num', {}, '');
+    this.layerMarker = h('i.marker');
+    this.layerSegs = LAYERS.map((L, i) => h(`b.seg.l${i}`, { style: `flex:${L.to - L.from}`, title: L.name }));
+    this.layerMap = h('div.layermap', { 'aria-hidden': 'true' }, ...this.layerSegs, this.layerMarker);
     this.toasts = h('div.toasts');
     this.promptText = h('span', {}, '');
     this.prompt = h('div.toast.prompt', { hidden: true }, 'Press ', h('kbd', {}, 'E'), ' ', this.promptText);
@@ -60,7 +69,8 @@ export class HudScene extends Phaser.Scene {
         h('div', {}, h('div.label', {}, 'Depth'), this.depthEl),
         h('div', {}, h('div.spread.label', {}, h('span', {}, 'Fuel'), this.fuelEl), this.fuelBar),
         h('div', {}, h('div.spread.label', {}, h('span', {}, 'Hull'), this.hullEl), this.hullBar),
-        h('div.spread.label', {}, h('span', {}, 'Cargo'), this.cargoEl)),
+        h('div.spread.label', {}, h('span', {}, 'Cargo'), this.cargoEl),
+        h('div', {}, h('div.spread.label', {}, this.layerName, this.layerNum), this.layerMap)),
       h('div.card.cash', {}, h('div.label', {}, 'Cash'), this.cashEl),
       h('div.inventory', {}, ...this.slots.map(([, , el]) => el), this.burstSlot),
       this.heatEl, this.perkEl,
@@ -77,6 +87,7 @@ export class HudScene extends Phaser.Scene {
     this.set(this.hullEl, `${Math.ceil(d.hull)} / ${d.hullMax}`);
     this.set(this.cargoEl, `${d.cargo} / ${d.cargoMax}`);
     this.set(this.cashEl, d.cash.toLocaleString('en-US'));
+    this.layerFrame(d.depth);
     const fs = d.fuel / d.fuelMax, hs = d.hull / d.hullMax;
     this.fuelFill.style.width = `${fs * 100}%`;
     this.hullFill.style.width = `${hs * 100}%`;
@@ -109,6 +120,19 @@ export class HudScene extends Phaser.Scene {
       }
       this.set(this.debugEl, lines.join('\n'));
     }
+  }
+
+  layerFrame(depth) {
+    const li = depth < 0 ? -1 : LAYERS.findIndex((L) => depth < L.to);
+    const idx = depth >= WORLD_DEPTH ? LAYERS.length - 1 : li;
+    if (idx !== this.layerIdx) {
+      this.layerIdx = idx;
+      this.set(this.layerName, idx < 0 ? 'Surface' : LAYERS[idx].name);
+      this.set(this.layerNum, idx < 0 ? '' : `${idx + 1}/${LAYERS.length}`);
+      this.layerSegs.forEach((s, i) => s.classList.toggle('on', i === idx));
+    }
+    const share = Math.max(0, Math.min(1, depth / WORLD_DEPTH));
+    this.layerMarker.style.left = `${(share * 100).toFixed(1)}%`;
   }
 
   toast({ key, ...data }) {

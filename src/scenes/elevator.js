@@ -15,6 +15,7 @@ export class ElevatorScene extends Phaser.Scene {
   }
 
   render() {
+    this.scene.get('Game')?.emitHud?.();
     const s = this.state;
     const here = stationHere(s);
     const can = buildableLayer(s);
