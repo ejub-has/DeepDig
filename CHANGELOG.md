@@ -10,6 +10,7 @@
 | `v0.5.2` | 2026-12-14 | The 8-bit skin now covers every screen and HUD element: title, HUD, notices, hints, layer banner, debug overlay, settings, statistics, controls, credits, ending and dialogs. |
 | `v0.6.0` | 2026-12-14 | Expansion v1.1: perk tree from lifetime blocks, ore quotas, three relics, evolving pod sprite, named biomes, heat zones, explosive gas, lava veins, ruins, chests, fossils, four consumables, depth elevators, save format v2 with migration. Shop tabs. 51 tests (G-17 to G-29). |
 | `v0.7.0` | 2026-12-14 | Batch 2: Wide Bit side digs no longer dig the floor; layer banner only on first visit, plus a HUD layer strip; interface size Small, Medium, Large; two original music themes with choice and volume; HUD stays live behind the shop. 55 tests (G-30 to G-34). |
+| `v0.8.0` | 2026-12-14 | Music rewritten as two mining anthems. Phone and tablet play: touch buttons, tappable items, auto-fit interface, landscape prompt, Add to Home Screen. 55 tests (G-35 to G-38). |
 
 > [!NOTE]
 > M1 to M5 were built and verified together in one session, so they share the `v0.5-feature-complete` tag instead of having `v0.3` and `v0.4` tags of their own.

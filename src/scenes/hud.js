@@ -6,6 +6,7 @@ import { NOTICES, HINTS } from '../ui/text.js';
 import { HAZARDS } from '../data/prices.js';
 import { ITEMS, ITEM_KEYS } from '../data/items.js';
 import { LAYERS } from '../data/layers.js';
+import { touchPad, holdKey } from '../ui/touch.js';
 
 const WORLD_DEPTH = LAYERS[LAYERS.length - 1].to;
 
@@ -74,7 +75,12 @@ export class HudScene extends Phaser.Scene {
       h('div.card.cash', {}, h('div.label', {}, 'Cash'), this.cashEl),
       h('div.inventory', {}, ...this.slots.map(([, , el]) => el), this.burstSlot),
       this.heatEl, this.perkEl,
-      this.toasts, this.prompt, this.rescue, this.debugEl, this.hintBox, this.fxLayer);
+      this.toasts, this.prompt, this.rescue, this.debugEl, this.hintBox, this.fxLayer, touchPad(this.session.input));
+    // Touch: inventory slots, the Burst slot and the rescue card work by tapping (FR-INP-04).
+    const input = this.session.input;
+    this.slots.forEach(([, , el], i) => holdKey(el, input, `Digit${i + 1}`));
+    holdKey(this.burstSlot, input, 'KeyF');
+    holdKey(this.rescue, input, 'KeyR');
     mount(this.root);
     this.fpsAvg = 60;
   }

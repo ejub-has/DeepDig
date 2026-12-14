@@ -39,8 +39,8 @@ test('layer banner fires only the first time a layer is reached (G-31)', () => {
 test('settings validate interface size and music fields (FR-UI-11, FR-AUD-05)', () => {
   const store = memoryStore();
   assert.equal(loadSettings(store).uiScale, DEFAULT_SETTINGS.uiScale);
-  store.setItem(STORAGE.settings, JSON.stringify({ uiScale: 'large', music: 'lamplight', musicVolume: 0.3 }));
-  assert.deepEqual([loadSettings(store).uiScale, loadSettings(store).music, loadSettings(store).musicVolume], ['large', 'lamplight', 0.3]);
+  store.setItem(STORAGE.settings, JSON.stringify({ uiScale: 'large', music: 'orerush', musicVolume: 0.3 }));
+  assert.deepEqual([loadSettings(store).uiScale, loadSettings(store).music, loadSettings(store).musicVolume], ['large', 'orerush', 0.3]);
   store.setItem(STORAGE.settings, JSON.stringify({ uiScale: 'huge', music: 'loud', musicVolume: 4 }));
   const bad = loadSettings(store);
   assert.deepEqual([bad.uiScale, bad.music, bad.musicVolume], ['medium', 'both', 0.5]);
@@ -55,6 +55,7 @@ test('every music bar adds up to 8 eighths and every chord parses (FR-AUD-05)', 
     }
   }
   assert.equal(noteToMidi('A4'), 69); assert.equal(noteToMidi('Bb4'), 70);
-  assert.equal(nextSong('both', 'main'), 'lamplight'); assert.equal(nextSong('both', 'lamplight'), 'main');
-  assert.equal(nextSong('main', 'main'), 'main');
+  assert.equal(nextSong('both', 'anthem'), 'orerush'); assert.equal(nextSong('both', 'orerush'), 'anthem');
+  assert.equal(nextSong('anthem', 'anthem'), 'anthem');
+  assert.equal(parseChord('Esus4').tones[1], 5); assert.equal(parseChord('A').root, 45);
 });

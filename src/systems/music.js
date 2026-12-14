@@ -7,12 +7,13 @@ import { SONGS, SONG_ORDER } from '../data/songs.js';
 const LOOKAHEAD = 1.5;     // seconds of music kept scheduled ahead
 const TICK_MS = 120;
 const PASSES = 2;          // times a theme plays through before "both" switches to the other
-const MIX = { lead: 0.07, bass: 0.10, comp: 0.022, kick: 0.16, snare: 0.05, hat: 0.018, bus: 0.55 };
+const MIX = { lead: 0.07, low: 0.035, bass: 0.10, comp: 0.022, power: 0.016, kick: 0.18, snare: 0.06, hat: 0.016, anvil: 0.05, bus: 0.9 };
 
 const PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const QUALITY = {
   maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 7: [0, 4, 7, 10],
   m6: [0, 3, 7, 9], 6: [0, 4, 7, 9], dim7: [0, 3, 6, 9],
+  '': [0, 4, 7, 12], m: [0, 3, 7, 12], sus4: [0, 5, 7, 12],
 };
 const accidental = (a) => (a === '#' ? 1 : a === 'b' ? -1 : 0);
 
@@ -26,7 +27,7 @@ export function noteToMidi(name) {
 /** "Bbm6" → { root: MIDI note in octave 2, tones: semitones above the root }. */
 export function parseChord(sym) {
   const m = /^([A-G])(#|b)?(.*)$/.exec(sym);
-  const tones = m && QUALITY[m[3]];
+  const tones = m && Object.hasOwn(QUALITY, m[3]) ? QUALITY[m[3]] : null;
   if (!tones) throw new Error(`Bad chord ${sym}`);
   return { root: 36 + ((PITCH[m[1]] + accidental(m[2]) + 12) % 12), tones };
 }
@@ -46,7 +47,7 @@ const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
 /** Which song follows: one theme on repeat, or both in turn. */
 export function nextSong(choice, current) {
-  if (choice === 'main' || choice === 'lamplight') return choice;
+  if (SONG_ORDER.includes(choice)) return choice;
   const i = SONG_ORDER.indexOf(current);
   return SONG_ORDER[(i + 1) % SONG_ORDER.length];
 }
@@ -77,7 +78,7 @@ export class Music {
     this.bus = ctx.createGain();
     this.bus.gain.value = this.volume * MIX.bus;
     this.bus.connect(this.sound.master);
-    if (!this.pulse) this.pulse = makePulse(ctx, 0.25);
+    if (!this.waves) this.waves = { pulse25: makePulse(ctx, 0.25), pulse12: makePulse(ctx, 0.125) };
     if (!this.noiseBuf) this.noiseBuf = makeNoise(ctx);
     this.song = this.choice === 'both' ? SONG_ORDER[0] : this.choice;
     this.bar = 0;
@@ -122,23 +123,39 @@ export class Music {
     const at = (e) => t0 + Math.floor(e / 2) * beat + (e % 2 ? beat * song.swing : 0);
 
     for (const n of parseMelody(melodyText)) {
-      if (n.midi !== null) this.voice(song.lead, hz(n.midi), at(n.start), at(n.start + n.len) - 0.02, MIX.lead);
+      if (n.midi === null) continue;
+      const end = at(n.start + n.len) - 0.02;
+      this.voice(song.lead, hz(n.midi), at(n.start), end, MIX.lead);
+      if (song.double) this.voice('triangle', hz(n.midi - 12), at(n.start), end, MIX.low);
     }
     const chords = chordText.split(' ').map(parseChord);
     const span = 8 / chords.length;
     chords.forEach((c, i) => {
-      // Walking bass: root, third, fifth, seventh on the beats (root and fifth for a half bar).
-      const walk = span === 8 ? [0, c.tones[1], 7, c.tones[3]] : [0, 7];
-      walk.forEach((st, b) => { const e = i * span + b * 2; this.voice('triangle', hz(c.root + 12 + st), at(e), at(e + 2) - 0.03, MIX.bass); });
-      // Off-beat chord stabs, the bounce of town music.
-      for (const e of span === 8 ? [3, 7] : [3]) {
-        for (const st of c.tones) this.voice('square', hz(c.root + 24 + st), at(i * span + e), at(i * span + e) + 0.11, MIX.comp);
+      const e0 = i * span;
+      if (song.bass === 'drive') {
+        // Pumping eighth-note bass with octave jumps: the engine of a mining anthem.
+        const pump = [0, 0, 12, 0, 7, 0, 12, 0];
+        for (let e = 0; e < span; e++) this.voice('triangle', hz(c.root + 12 + pump[e]), at(e0 + e), at(e0 + e + 1) - 0.02, MIX.bass);
+      } else {
+        // Walking bass: root, third, fifth, seventh on the beats (root and fifth for a half bar).
+        const walk = span === 8 ? [0, c.tones[1], 7, c.tones[3]] : [0, 7];
+        walk.forEach((st, b) => { const e = e0 + b * 2; this.voice('triangle', hz(c.root + 12 + st), at(e), at(e + 2) - 0.03, MIX.bass); });
+      }
+      if (song.comp === 'power') {
+        // Held power chord (root, fifth, octave) under the whole chord.
+        for (const st of [0, 7, 12]) this.voice('square', hz(c.root + 24 + st), at(e0), at(e0 + span) - 0.05, MIX.power);
+      } else {
+        for (const e of span === 8 ? [3, 7] : [3]) {
+          for (const st of c.tones) this.voice('square', hz(c.root + 24 + st), at(e0 + e), at(e0 + e) + 0.11, MIX.comp);
+        }
       }
     });
+    const stomp = song.drums === 'stomp';
     for (let e = 0; e < 8; e++) {
-      if (e % 4 === 0) this.kick(at(e));
-      if (e % 4 === 2) this.hit(at(e), 0.09, 1800, MIX.snare, 'bandpass');
+      if (stomp ? e % 2 === 0 : e % 4 === 0) this.kick(at(e));
+      if (e % 4 === 2) this.hit(at(e), stomp ? 0.14 : 0.09, 1800, MIX.snare, 'bandpass');
       this.hit(at(e), 0.03, 7000, MIX.hat * (e % 2 ? 0.7 : 1), 'highpass');
+      if (stomp && (e === 3 || e === 7)) this.anvil(at(e));   // pickaxe on rock
     }
     return beat * 4;
   }
@@ -147,7 +164,7 @@ export class Music {
     const { ctx } = this.sound;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    if (type === 'pulse25') osc.setPeriodicWave(this.pulse); else osc.type = type;
+    if (this.waves[type]) osc.setPeriodicWave(this.waves[type]); else osc.type = type;
     osc.frequency.value = freq;
     const len = Math.max(0.04, end - start);
     g.gain.setValueAtTime(0, start);
@@ -170,6 +187,21 @@ export class Music {
     osc.connect(g).connect(this.bus);
     osc.start(t);
     osc.stop(t + 0.2);
+  }
+
+  /** A short metallic clink: two inharmonic sine partials that ring briefly. */
+  anvil(t) {
+    const { ctx } = this.sound;
+    for (const [f, g0] of [[2637, 1], [3950, 0.6]]) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.value = f;
+      g.gain.setValueAtTime(MIX.anvil * g0, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      osc.connect(g).connect(this.bus);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    }
   }
 
   hit(t, dur, freq, gain, type) {

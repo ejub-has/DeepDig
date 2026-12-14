@@ -67,7 +67,7 @@ flowchart LR
 |:-:|---|
 | ❌ | Multiplayer, accounts, leaderboards, or any server component |
 | ❌ | Analytics, tracking, advertising, or monetization |
-| ❌ | Mobile or touch support (revisit after v1.0) |
+| ✅ | Mobile and touch support: added in v0.8 at Ej's request (D-08 resolved) |
 | ❌ | Gamepad support |
 | ❌ | Infinite or endless mode (see decision D-05) |
 | ❌ | Mod support, level editor, or user-generated content |

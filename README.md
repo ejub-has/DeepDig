@@ -4,7 +4,7 @@
 
 | | |
 |:--|:--|
-| **Status** | 🔄 v0.7.0: game complete plus expansions (perks, relics, gadgets, elevators, biomes, music, interface size). M6 release checks partly done |
+| **Status** | 🔄 v0.8.0: game complete plus expansions (perks, relics, gadgets, elevators, biomes, music, interface size), playable on phones. M6 release checks partly done |
 | **Stack** | JavaScript modules, Phaser 4.3.0 (vendored), no build step |
 | **Tests** | `npm test`: 55 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
@@ -12,6 +12,10 @@
 ## Play it
 
 **Online:** https://ejub-has.github.io/DeepDig/ (free GitHub Pages hosting; see [Hosting](#hosting-on-github-pages) to turn it on or off).
+
+### On a phone or tablet
+
+Open the same address and turn the phone sideways. Touch buttons appear on their own: ◀ ▼ ▶ on the left to move and dig, ▲ to thrust, **E** for the shop or elevator, **II** to pause. Tap an item slot at the top to use it, and hold the rescue card when out of fuel. To get it full screen like an app, use **Add to Home Screen** (Safari share menu, or the Chrome menu). Touch controls can be forced on or off in Settings.
 
 ## Run it locally
 

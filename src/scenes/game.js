@@ -56,7 +56,8 @@ export class GameScene extends Phaser.Scene {
       window.removeEventListener('blur', autoPause);
       this.session.sound.setThrust(false);
     });
-    this.events.on('resume', () => { this.session.input.clear(); this.refreshElevators(); this.snapCameraIfJumped(); });
+    document.getElementById('stage')?.classList.remove('menu-open');
+    this.events.on('resume', () => { document.getElementById('stage')?.classList.remove('menu-open'); this.session.input.clear(); this.refreshElevators(); this.snapCameraIfJumped(); });
     const onElev = () => this.refreshElevators();
     this.bus.on('elevators-changed', onElev);
     this.events.once('shutdown', () => this.bus.off('elevators-changed', onElev));
@@ -244,6 +245,7 @@ export class GameScene extends Phaser.Scene {
     this.session.sound.setThrust(false);
     this.session.input.clear();
     this.scene.pause();
+    document.getElementById('stage')?.classList.add('menu-open');
     this.scene.launch(key);
   }
 }
