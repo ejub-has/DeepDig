@@ -39,5 +39,6 @@ export const CONTROLS = [
   ['Use item', '1 Dynamite, 2 Repair, 3 Fuel, 4 Teleport'],
   ['Burst Drill (relic)', 'F'],
   ['Elevator (build or ride)', 'E at a station'],
+  ['Close a hint', 'H'],
   ['Debug overlay', 'F3'],
 ];

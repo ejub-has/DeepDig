@@ -89,6 +89,7 @@ export class GameScene extends Phaser.Scene {
     const dt = delta / 1000;
     if (input.consume('pause')) { this.openOverlay('Pause'); return; }
     if (input.consume('debug')) this.bus.emit('toggle-debug');
+    if (input.consume('hint')) this.bus.emit('hint-close');
     const interact = input.consume('interact');
     if (interact && inShopZone(state.pod)) { this.openOverlay('Shop'); return; }
     if (interact && (stationHere(state) >= 0 || buildableLayer(state) >= 0)) { this.openOverlay('Elevator'); return; }

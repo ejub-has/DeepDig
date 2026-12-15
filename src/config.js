@@ -38,6 +38,7 @@ export const KEYS = Object.freeze({
   pause: ['Escape', 'KeyP'],
   rescue: ['KeyR'],
   debug: ['F3'],
+  hint: ['KeyH'],                        // close the hint card (G-40)
   item1: ['Digit1', 'Numpad1'],          // FR-ITM-01: dynamite
   item2: ['Digit2', 'Numpad2'],          // repair kit
   item3: ['Digit3', 'Numpad3'],          // fuel can
