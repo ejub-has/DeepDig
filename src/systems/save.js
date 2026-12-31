@@ -5,6 +5,7 @@ import { DIG_MEMORY_MAX } from '../data/prices.js';
 import { T } from '../data/tiles.js';
 import { ORE_KEYS } from '../data/ores.js';
 import { TRACKS, MAX_TIER } from '../data/upgrades.js';
+import { DEFAULT_PAINT, isPaint } from '../data/paint.js';
 import { POD } from '../data/pod.js';
 import { STORAGE, WORLD } from '../config.js';
 import { generateWorld } from './worldgen.js';
@@ -97,6 +98,7 @@ export function serialize(state, world, generated) {
     pod: { x: pod.x, y: pod.y, fuel: pod.fuel, hull: pod.hull, cargo: { ...pod.cargo } },
     cash: state.cash,
     upgrades: { ...state.upgrades },
+    paint: state.paint,
     stats: { ...state.stats, ore: { ...state.stats.ore } },
     flags: { ...state.flags, hints: { ...state.flags.hints } },
     perks: { ...state.perks },
@@ -161,6 +163,7 @@ function toState(s) {
     pod: { x: s.pod.x, y: s.pod.y, vx: 0, vy: 0, fuel: s.pod.fuel, hull: s.pod.hull, cargo: pick(s.pod.cargo, ORE_KEYS) },
     cash: s.cash,
     upgrades: pick(s.upgrades, TRACKS),
+    paint: isPaint(s.paint) ? s.paint : DEFAULT_PAINT,   // added in v0.11; looks only, so never a reason to reject a save
     stats: { ...pick(s.stats, ['maxDepth', 'cashEarned', 'timePlayed', 'rescues', 'destructions', 'blocksMined']), ore: pick(s.stats.ore, ORE_KEYS) },
     flags: { hints: pick(s.flags.hints, ['dig', 'sell', 'fuel']), endingReached: s.flags.endingReached, coreRecovered: s.flags.coreRecovered,
       // Added in v0.7; older saves leave it out and the sim works it out from maxDepth.

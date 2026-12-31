@@ -2,11 +2,10 @@
 // oscillators, so there are no audio files to load or license (D-11). Bars are scheduled a
 // little ahead of time; each start gets its own output bus so a stop can fade out cleanly.
 
-import { SONGS, SONG_ORDER } from '../data/songs.js';
+import { SONGS } from '../data/songs.js';
 
 const LOOKAHEAD = 1.5;     // seconds of music kept scheduled ahead
 const TICK_MS = 120;
-const PASSES = 2;          // times a theme plays through before "both" switches to the other
 const MIX = { lead: 0.07, low: 0.035, bass: 0.10, roll: 0.03, chuck: 0.02, power: 0.016, kick: 0.18, snare: 0.06, hat: 0.016, anvil: 0.05, bus: 0.9 };
 
 const PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -45,13 +44,6 @@ export function parseMelody(text) {
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
-/** Which song follows: one theme on repeat, or both in turn. */
-export function nextSong(choice, current) {
-  if (SONG_ORDER.includes(choice)) return choice;
-  const i = SONG_ORDER.indexOf(current);
-  return SONG_ORDER[(i + 1) % SONG_ORDER.length];
-}
-
 export class Music {
   /** @param {import('./audio.js').Sound} sound shares its context and master volume */
   constructor(sound) {
@@ -80,9 +72,7 @@ export class Music {
     this.bus.connect(this.sound.master);
     if (!this.waves) this.waves = { pulse25: makePulse(ctx, 0.25), pulse12: makePulse(ctx, 0.125) };
     if (!this.noiseBuf) this.noiseBuf = makeNoise(ctx);
-    this.song = this.choice === 'both' ? SONG_ORDER[0] : this.choice;
     this.bar = 0;
-    this.pass = 0;
     this.nextBar = ctx.currentTime + 0.15;
     this.timer = setInterval(() => this.tick(), TICK_MS);
     this.tick();
@@ -106,14 +96,9 @@ export class Music {
     if (!ctx || !this.bus) return;
     if (this.nextBar < ctx.currentTime) this.nextBar = ctx.currentTime + 0.05;  // fell behind (tab hidden)
     while (this.nextBar < ctx.currentTime + LOOKAHEAD) {
-      const song = SONGS[this.song];
+      const song = SONGS[this.choice];
       this.nextBar += this.playBar(song, song.bars[this.bar], this.nextBar);
-      this.bar += 1;
-      if (this.bar >= song.bars.length) {
-        this.bar = 0;
-        this.pass += 1;
-        if (this.pass >= PASSES) { this.pass = 0; this.song = nextSong(this.choice, this.song); }
-      }
+      this.bar = (this.bar + 1) % song.bars.length;
     }
   }
 

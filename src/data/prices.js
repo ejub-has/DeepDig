@@ -10,6 +10,7 @@ export const PRICES = Object.freeze({
   // the base tops the tank up to this share of capacity for free.
   freeFuelShare: 0.25,
   refuelStep: 10,             // shop "+10" buttons
+  repaint: 1000,              // FR-VIS-02: change the pod's color after the game has started
 });
 
 export const HAZARDS = Object.freeze({

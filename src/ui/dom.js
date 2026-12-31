@@ -37,6 +37,9 @@ export function mount(node) {
   return () => node.remove();
 }
 
+/** Open overlays, newest last: only the newest one answers the keyboard. */
+const navStack = [];
+
 /**
  * Arrow keys move focus between the enabled buttons/inputs inside root; Esc calls onEscape.
  * Enter and Space activate the focused button natively (FR-UI-06).
@@ -44,6 +47,7 @@ export function mount(node) {
  */
 export function keyNav(root, onEscape) {
   const handler = (e) => {
+    if (navStack.at(-1) !== handler) return;   // a dialog on top has the keyboard
     if (e.code === 'Escape' || e.code === 'KeyP') {
       if (onEscape && !(e.code === 'KeyP' && document.activeElement?.tagName === 'INPUT')) {
         e.preventDefault(); e.stopPropagation(); onEscape();
@@ -60,8 +64,13 @@ export function keyNav(root, onEscape) {
     const next = i < 0 ? 0 : (i + dirs[e.code] + items.length) % items.length;
     items[next].focus();
   };
+  navStack.push(handler);
   window.addEventListener('keydown', handler, true);
-  return () => window.removeEventListener('keydown', handler, true);
+  return () => {
+    const i = navStack.indexOf(handler);
+    if (i >= 0) navStack.splice(i, 1);
+    window.removeEventListener('keydown', handler, true);
+  };
 }
 
 /** Focus the first enabled control in root. */
@@ -73,7 +82,8 @@ export function focusFirst(root) {
 export function confirmBox(title, text, yesLabel = 'Yes', noLabel = 'Cancel') {
   return new Promise((resolve) => {
     let detach = () => {};
-    const done = (v) => { detach(); node.remove(); resolve(v); };
+    const before = document.activeElement;
+    const done = (v) => { detach(); node.remove(); before?.focus?.(); resolve(v); };
     const node = h('div.screen.dim', { role: 'dialog', 'aria-modal': 'true' },
       h('div.card.panel', {},
         h('h2', {}, title), h('p.muted', {}, text),

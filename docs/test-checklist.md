@@ -102,6 +102,7 @@
 | FR-PLY-09 | Free single jump | 🤖 ✅ · 👀 ✅ keyboard and touch |
 | FR-LGT-01..04 | Darkness by depth, sky light down shafts, lava light, lamp circle and upgrades | 🤖 ✅ · 👀 ✅ headless screenshots |
 | FR-FUL-01 | Fuel canisters refill 10 to 20%, more deeper | 🤖 ✅ |
+| FR-VIS-02 | Pod color at start, paid repaint, saved | 🤖 ✅ · 👀 ✅ desktop and phone size |
 | NFR-MNT-01 | Layout as in `05`, no file over about 300 lines | ✅ largest file 241 lines |
 | NFR-MNT-02 | Rules import nothing from the framework | ✅ `src/systems/` and `src/data/` never touch Phaser |
 | NFR-MNT-03 | Tunable numbers only in `src/data/` | ✅ |

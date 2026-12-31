@@ -72,5 +72,3 @@ export const SONGS = Object.freeze({
     ],
   },
 });
-
-export const SONG_ORDER = Object.freeze(['anthem', 'orerush']);

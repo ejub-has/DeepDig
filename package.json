@@ -1,6 +1,6 @@
 {
   "name": "deep-dig",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "description": "Single-player 2D mining game. No build step: serve the folder and open index.html.",

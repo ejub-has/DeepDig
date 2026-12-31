@@ -1,6 +1,7 @@
 // GameState: plain data for everything that is saved (TC-10), plus helpers that derive pod stats.
 
 import { UPGRADES, TRACKS } from '../data/upgrades.js';
+import { DEFAULT_PAINT, isPaint } from '../data/paint.js';
 import { ORE_KEYS } from '../data/ores.js';
 import { PRICES } from '../data/prices.js';
 import { POD } from '../data/pod.js';
@@ -38,8 +39,9 @@ export function spawnPosition() {
 /**
  * A brand new game.
  * @param {number} seed
+ * @param {string} [paint] pod color id (FR-VIS-02)
  */
-export function newGameState(seed) {
+export function newGameState(seed, paint = DEFAULT_PAINT) {
   const upgrades = Object.fromEntries(TRACKS.map((k) => [k, 1]));
   const stats = podStats(upgrades);
   const { x, y } = spawnPosition();
@@ -48,6 +50,7 @@ export function newGameState(seed) {
     pod: { x, y, vx: 0, vy: 0, fuel: stats.fuelMax, hull: stats.hullMax, cargo: emptyCargo() },
     cash: PRICES.startingCash,
     upgrades,
+    paint: isPaint(paint) ? paint : DEFAULT_PAINT,
     stats: { maxDepth: 0, cashEarned: 0, ore: emptyCargo(), timePlayed: 0, rescues: 0, destructions: 0, blocksMined: 0 },
     flags: { hints: { dig: false, sell: false, fuel: false }, endingReached: false, coreRecovered: false, layerSeen: -1 },
     perks: {},

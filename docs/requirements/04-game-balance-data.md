@@ -286,3 +286,11 @@ Fossil veins per layer, top to bottom: 1, 2, 3, 4, 5, 6 (4 to 6 tiles each).
 | 3 | 8 | 13.5 | 500 |
 | 4 | 9.5 | 14.25 | 1,800 |
 | 5 | 11 | 15 | 6,500 |
+
+## 19. Pod color
+
+| Setting | Value |
+|---------|-------|
+| Colors | Purple (default), Blue, Green, Yellow, Orange, Red, Pink, White |
+| First choice, before a new game | Free |
+| Repaint in the shop | 1,000 |

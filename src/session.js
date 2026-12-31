@@ -38,10 +38,11 @@ export class Session {
     return loadGame();
   }
 
-  newGame() {
+  /** @param {string} [paint] pod color id */
+  newGame(paint) {
     const seed = this.urlSeed ?? randomSeed();
     const { world: generated } = generateWorld(seed);
-    this.run = { state: newGameState(seed), world: generated.clone(), generated };
+    this.run = { state: newGameState(seed, paint), world: generated.clone(), generated };
     this.save();
     return this.run;
   }
