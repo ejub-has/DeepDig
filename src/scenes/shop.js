@@ -5,10 +5,11 @@ import { h, btn, Screen } from '../ui/dom.js';
 import { podStats } from '../systems/state.js';
 import { grantFreeFuel } from '../systems/economy.js';
 import { buyPerk, perkPoints } from '../systems/progression.js';
+import { paintTab } from '../ui/paint.js';
 import { tradeTab, upgradesTab, gearTab, elevatorTab } from '../ui/shoptabs.js';
 import { perksBody } from '../ui/progress.js';
 
-const TABS = [['trade', 'Trade'], ['upgrades', 'Upgrades'], ['gear', 'Gear'], ['perks', 'Perks'], ['elevator', 'Elevator']];
+const TABS = [['trade', 'Trade'], ['upgrades', 'Upgrades'], ['gear', 'Gear'], ['perks', 'Perks'], ['elevator', 'Elevator'], ['paint', 'Paint']];
 
 export class ShopScene extends Phaser.Scene {
   constructor() { super('Shop'); }
@@ -20,6 +21,7 @@ export class ShopScene extends Phaser.Scene {
     this.state.flags.hints.sell = true;
     this.state.rt.lowFuelStage = 0;              // a new trip starts here
     this.tab = 'trade';
+    this.paintPick = this.state.paint;
     this.screen = new Screen(this);
     this.message = '';
     const free = grantFreeFuel(this.state);       // PT-06 soft-lock guard
@@ -50,6 +52,7 @@ export class ShopScene extends Phaser.Scene {
       gear: () => gearTab(ctx),
       perks: () => h('section.solo', {}, perksBody(s, (id) => this.act(() => buyPerk(s, id)))),
       elevator: () => elevatorTab(ctx, () => { this.session.save(); this.close(); }),
+      paint: () => paintTab(ctx, this.paintPick, (id) => { this.paintPick = id; this.render(); }),
     }[this.tab]();
 
     const panel = h('div.card.shop', { role: 'dialog', 'aria-label': 'Base shop' },

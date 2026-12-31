@@ -1,9 +1,11 @@
 // Save and load (FR-SAV-01..05, NFR-SEC-04, NFR-REL-02/03). Storage data is untrusted:
 // every field is checked before it reaches the game, and storage failures never crash it.
+import { DIG_MEMORY_MAX } from '../data/prices.js';
 
 import { T } from '../data/tiles.js';
 import { ORE_KEYS } from '../data/ores.js';
 import { TRACKS, MAX_TIER } from '../data/upgrades.js';
+import { DEFAULT_PAINT, isPaint } from '../data/paint.js';
 import { POD } from '../data/pod.js';
 import { STORAGE, WORLD } from '../config.js';
 import { generateWorld } from './worldgen.js';
@@ -96,12 +98,14 @@ export function serialize(state, world, generated) {
     pod: { x: pod.x, y: pod.y, fuel: pod.fuel, hull: pod.hull, cargo: { ...pod.cargo } },
     cash: state.cash,
     upgrades: { ...state.upgrades },
+    paint: state.paint,
     stats: { ...state.stats, ore: { ...state.stats.ore } },
     flags: { ...state.flags, hints: { ...state.flags.hints } },
     perks: { ...state.perks },
     relics: { ...state.relics },
     items: { ...state.items },
     elevators: structuredClone(state.elevators),
+    damage: { ...state.damage },
   };
 }
 
@@ -144,6 +148,13 @@ export function validateSave(s) {
   return null;
 }
 
+/** Half-dug tiles (FR-DIG-08, added in v0.9): keep only well-formed entries; older saves have none. */
+function cleanDamage(d) {
+  if (!isObj(d)) return {};
+  const ok = Object.entries(d).filter(([k, v]) => /^\d{1,3},\d{1,3}$/.test(k) && isNum(v, 0, 1) && v > 0 && v < 1);
+  return Object.fromEntries(ok.slice(-DIG_MEMORY_MAX));
+}
+
 /** Copy only known fields into a fresh state, so nothing unexpected rides along. */
 function toState(s) {
   const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
@@ -152,6 +163,7 @@ function toState(s) {
     pod: { x: s.pod.x, y: s.pod.y, vx: 0, vy: 0, fuel: s.pod.fuel, hull: s.pod.hull, cargo: pick(s.pod.cargo, ORE_KEYS) },
     cash: s.cash,
     upgrades: pick(s.upgrades, TRACKS),
+    paint: isPaint(s.paint) ? s.paint : DEFAULT_PAINT,   // added in v0.11; looks only, so never a reason to reject a save
     stats: { ...pick(s.stats, ['maxDepth', 'cashEarned', 'timePlayed', 'rescues', 'destructions', 'blocksMined']), ore: pick(s.stats.ore, ORE_KEYS) },
     flags: { hints: pick(s.flags.hints, ['dig', 'sell', 'fuel']), endingReached: s.flags.endingReached, coreRecovered: s.flags.coreRecovered,
       // Added in v0.7; older saves leave it out and the sim works it out from maxDepth.
@@ -160,6 +172,7 @@ function toState(s) {
     relics: { ...s.relics },
     items: pick(s.items, ITEM_KEYS),
     elevators: Object.fromEntries(Object.entries(s.elevators).map(([k, v]) => [k, { x: v.x, y: v.y }])),
+    damage: cleanDamage(s.damage),
     rt: newRuntime(),
   };
 }
@@ -178,6 +191,8 @@ export function parseSave(raw) {
       if (!isObj(next) || !(next.version > data.version)) break;   // malformed: let validation reject it
       data = next;
     }
+    // The Lamp track arrived in v0.10: saves from before it start at tier 1.
+    if (isObj(data) && isObj(data.upgrades)) data.upgrades = { lamp: 1, ...data.upgrades };
     const reason = validateSave(data);
     if (reason) return { status: 'invalid', reason };
     const { world: generated } = generateWorld(data.seed);

@@ -4,6 +4,7 @@
 import { h, btn, ghost } from './dom.js';
 import { ORES } from '../data/ores.js';
 import { UPGRADES, TRACKS } from '../data/upgrades.js';
+import { LIGHT } from '../data/light.js';
 import { PRICES } from '../data/prices.js';
 import { ITEMS, ITEM_KEYS, ELEVATORS } from '../data/items.js';
 import { cargoCount } from '../systems/state.js';
@@ -42,7 +43,11 @@ export function upgradesTab({ state, act }) {
     const u = UPGRADES[track];
     const offer = upgradeOffer(state, track);
     const cur = u.tiers[offer.tier - 1];
-    const fmt = (t) => (track === 'engine' ? `${t.v} m/s, ${t.fuel} fuel/s` : `${t.v}`);
+    const fmt = (t) => {
+      if (track === 'engine') return `${t.v} m/s, ${t.fuel} fuel/s`;
+      if (track === 'lamp') return `${t.v} blocks, ${Math.round((t.level / LIGHT.max) * 100)}%`;
+      return `${t.v}`;
+    };
     return h('div.up-row', {},
       h('div', {}, h('b', {}, u.name), h('div.muted', {}, offer.maxed ? `${u.stat}: ${fmt(cur)}` : `${u.stat}: ${fmt(cur)} → ${fmt(offer.next)}`)),
       ghost(offer.maxed ? 'Maxed' : `Buy ${coins(offer.cost)}`, () => act(() => buyUpgrade(state, track)), {

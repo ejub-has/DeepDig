@@ -5,7 +5,7 @@ import { storageGet, storageSet } from './save.js';
 
 export const DEFAULT_SETTINGS = Object.freeze({
   volume: 0.7, muted: false, shake: true, showFps: false, hints: true,
-  uiScale: 'medium', music: 'both', musicVolume: 0.5, touch: 'auto',
+  uiScale: 'medium', music: 'anthem', musicVolume: 0.5, touch: 'auto',
 });
 
 /** On-screen touch controls (FR-INP-04): shown on touch devices, or always, or never. */
@@ -13,8 +13,8 @@ export const TOUCH_CHOICES = Object.freeze(['auto', 'on', 'off']);
 
 /** Interface sizes (FR-UI-11, G-32): the factor every overlay is drawn at. */
 export const UI_SCALES = Object.freeze({ small: 0.8, medium: 1, large: 1.25 });
-/** Music choices (FR-AUD-05): both themes in turn, one theme, or none. */
-export const MUSIC_CHOICES = Object.freeze(['both', 'anthem', 'orerush', 'off']);
+/** Music choices (FR-AUD-05): one theme on repeat, or none. An older "both" falls back to the default. */
+export const MUSIC_CHOICES = Object.freeze(['anthem', 'orerush', 'off']);
 
 /** Read settings, falling back to defaults field by field when anything is off. */
 export function loadSettings(store) {

@@ -2,12 +2,11 @@
 // oscillators, so there are no audio files to load or license (D-11). Bars are scheduled a
 // little ahead of time; each start gets its own output bus so a stop can fade out cleanly.
 
-import { SONGS, SONG_ORDER } from '../data/songs.js';
+import { SONGS } from '../data/songs.js';
 
 const LOOKAHEAD = 1.5;     // seconds of music kept scheduled ahead
 const TICK_MS = 120;
-const PASSES = 2;          // times a theme plays through before "both" switches to the other
-const MIX = { lead: 0.07, low: 0.035, bass: 0.10, comp: 0.022, power: 0.016, kick: 0.18, snare: 0.06, hat: 0.016, anvil: 0.05, bus: 0.9 };
+const MIX = { lead: 0.07, low: 0.035, bass: 0.10, roll: 0.03, chuck: 0.02, power: 0.016, kick: 0.18, snare: 0.06, hat: 0.016, anvil: 0.05, bus: 0.9 };
 
 const PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const QUALITY = {
@@ -45,13 +44,6 @@ export function parseMelody(text) {
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
-/** Which song follows: one theme on repeat, or both in turn. */
-export function nextSong(choice, current) {
-  if (SONG_ORDER.includes(choice)) return choice;
-  const i = SONG_ORDER.indexOf(current);
-  return SONG_ORDER[(i + 1) % SONG_ORDER.length];
-}
-
 export class Music {
   /** @param {import('./audio.js').Sound} sound shares its context and master volume */
   constructor(sound) {
@@ -80,9 +72,7 @@ export class Music {
     this.bus.connect(this.sound.master);
     if (!this.waves) this.waves = { pulse25: makePulse(ctx, 0.25), pulse12: makePulse(ctx, 0.125) };
     if (!this.noiseBuf) this.noiseBuf = makeNoise(ctx);
-    this.song = this.choice === 'both' ? SONG_ORDER[0] : this.choice;
     this.bar = 0;
-    this.pass = 0;
     this.nextBar = ctx.currentTime + 0.15;
     this.timer = setInterval(() => this.tick(), TICK_MS);
     this.tick();
@@ -106,14 +96,9 @@ export class Music {
     if (!ctx || !this.bus) return;
     if (this.nextBar < ctx.currentTime) this.nextBar = ctx.currentTime + 0.05;  // fell behind (tab hidden)
     while (this.nextBar < ctx.currentTime + LOOKAHEAD) {
-      const song = SONGS[this.song];
+      const song = SONGS[this.choice];
       this.nextBar += this.playBar(song, song.bars[this.bar], this.nextBar);
-      this.bar += 1;
-      if (this.bar >= song.bars.length) {
-        this.bar = 0;
-        this.pass += 1;
-        if (this.pass >= PASSES) { this.pass = 0; this.song = nextSong(this.choice, this.song); }
-      }
+      this.bar = (this.bar + 1) % song.bars.length;
     }
   }
 
@@ -125,7 +110,7 @@ export class Music {
     for (const n of parseMelody(melodyText)) {
       if (n.midi === null) continue;
       const end = at(n.start + n.len) - 0.02;
-      this.voice(song.lead, hz(n.midi), at(n.start), end, MIX.lead);
+      this.voice(song.lead, hz(n.midi), at(n.start), end, MIX.lead * (song.pluck ? 1.25 : 1), song.pluck);
       if (song.double) this.voice('triangle', hz(n.midi - 12), at(n.start), end, MIX.low);
     }
     const chords = chordText.split(' ').map(parseChord);
@@ -137,30 +122,38 @@ export class Music {
         const pump = [0, 0, 12, 0, 7, 0, 12, 0];
         for (let e = 0; e < span; e++) this.voice('triangle', hz(c.root + 12 + pump[e]), at(e0 + e), at(e0 + e + 1) - 0.02, MIX.bass);
       } else {
-        // Walking bass: root, third, fifth, seventh on the beats (root and fifth for a half bar).
-        const walk = span === 8 ? [0, c.tones[1], 7, c.tones[3]] : [0, 7];
-        walk.forEach((st, b) => { const e = e0 + b * 2; this.voice('triangle', hz(c.root + 12 + st), at(e), at(e + 2) - 0.03, MIX.bass); });
+        // Boom-chuck bass: the root, then the fifth below it, on the two main beats.
+        for (let e = e0; e < e0 + span; e += 4) this.voice('triangle', hz(c.root + (e > e0 ? 7 : 12)), at(e), at(e + 2), MIX.bass * 1.2);
       }
       if (song.comp === 'power') {
         // Held power chord (root, fifth, octave) under the whole chord.
         for (const st of [0, 7, 12]) this.voice('square', hz(c.root + 24 + st), at(e0), at(e0 + span) - 0.05, MIX.power);
       } else {
-        for (const e of span === 8 ? [3, 7] : [3]) {
-          for (const st of c.tones) this.voice('square', hz(c.root + 24 + st), at(e0 + e), at(e0 + e) + 0.11, MIX.comp);
+        // Banjo-style roll: chord tones picked one per eighth note, with a short chord on the "chuck".
+        const roll = [0, 2, 3, 1, 2, 3, 0, 2];
+        for (let e = e0; e < e0 + span; e++) {
+          this.voice('pulse12', hz(c.root + 24 + c.tones[roll[e]]), at(e), at(e + 1), MIX.roll, true);
+          if (e % 4 === 2) for (const st of c.tones.slice(0, 3)) this.voice('square', hz(c.root + 24 + st), at(e), at(e) + 0.05, MIX.chuck, true);
         }
       }
     });
-    const stomp = song.drums === 'stomp';
     for (let e = 0; e < 8; e++) {
-      if (stomp ? e % 2 === 0 : e % 4 === 0) this.kick(at(e));
-      if (e % 4 === 2) this.hit(at(e), stomp ? 0.14 : 0.09, 1800, MIX.snare, 'bandpass');
-      this.hit(at(e), 0.03, 7000, MIX.hat * (e % 2 ? 0.7 : 1), 'highpass');
-      if (stomp && (e === 3 || e === 7)) this.anvil(at(e));   // pickaxe on rock
+      if (song.drums === 'stomp') {
+        if (e % 2 === 0) this.kick(at(e));
+        if (e % 4 === 2) this.hit(at(e), 0.14, 1800, MIX.snare, 'bandpass');
+        this.hit(at(e), 0.03, 7000, MIX.hat * (e % 2 ? 0.7 : 1), 'highpass');
+        if (e % 4 === 3) this.anvil(at(e));   // pickaxe on rock
+      } else {
+        // Train beat: brushed snare on every eighth, accented on the "chuck", like wheels on rails.
+        if (e % 4 === 0) this.kick(at(e), 0.6);
+        this.hit(at(e), e % 4 === 2 ? 0.09 : 0.04, 3200, MIX.snare * (e % 4 === 2 ? 0.9 : 0.35), 'bandpass');
+      }
     }
     return beat * 4;
   }
 
-  voice(type, freq, start, end, gain) {
+  /** One note. A plucked note dies away at once; a held one settles and sustains. */
+  voice(type, freq, start, end, gain, pluck = false) {
     const { ctx } = this.sound;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -168,21 +161,21 @@ export class Music {
     osc.frequency.value = freq;
     const len = Math.max(0.04, end - start);
     g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(gain, start + 0.01);
-    g.gain.setTargetAtTime(gain * 0.6, start + 0.03, 0.12);
+    g.gain.linearRampToValueAtTime(gain, start + (pluck ? 0.004 : 0.01));
+    g.gain.setTargetAtTime(pluck ? 0 : gain * 0.6, start + (pluck ? 0.01 : 0.03), 0.12);
     g.gain.setTargetAtTime(0, start + len, 0.03);
     osc.connect(g).connect(this.bus);
     osc.start(start);
     osc.stop(start + len + 0.2);
   }
 
-  kick(t) {
+  kick(t, level = 1) {
     const { ctx } = this.sound;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.frequency.setValueAtTime(130, t);
     osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    g.gain.setValueAtTime(MIX.kick, t);
+    g.gain.setValueAtTime(MIX.kick * level, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     osc.connect(g).connect(this.bus);
     osc.start(t);

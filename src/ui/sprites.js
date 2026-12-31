@@ -1,5 +1,6 @@
 // Pod, effects, sky and base building, drawn with the canvas API at startup (D-06).
 
+import { PAINTS, DEFAULT_PAINT } from '../data/paint.js';
 import { WORLD, BASE, TILE_PX as S } from '../config.js';
 
 function canvas(w, h) {
@@ -8,17 +9,15 @@ function canvas(w, h) {
   return [cv, cv.getContext('2d')];
 }
 
-/** Hull colors by hull tier (FR-VIS-01): purple, then steel, then gold-trimmed teal. */
-const HULL_COLORS = [['#9b85ff', '#5b3fd6'], ['#a59bff', '#5a4ad0'], ['#8fb3ff', '#3f5bd6'], ['#5eead4', '#1f8f87'], ['#fde68a', '#c98a1e']];
-
 /**
  * Pod body; parts change with upgrade tiers (FR-VIS-01).
  * @param {number} frame tread frame 0 or 1 (FR-PLY-07)
  * @param {{hull:number, fuel:number, cargo:number, engine:number}} up tiers 1..5
+ * @param {string} paint the player's color (FR-VIS-02)
  */
-export function drawPod(frame, up = { hull: 1, fuel: 1, cargo: 1, engine: 1 }) {
+export function drawPod(frame, up = { hull: 1, fuel: 1, cargo: 1, engine: 1 }, paint = DEFAULT_PAINT) {
   const [cv, g] = canvas(S, S);
-  const [hi, lo] = HULL_COLORS[up.hull - 1];
+  const { hi, lo } = PAINTS[paint];
   // cargo box on the back (tier 2+), bigger with stripes at 4+
   if (up.cargo >= 2) {
     const big = up.cargo >= 4;
@@ -32,10 +31,11 @@ export function drawPod(frame, up = { hull: 1, fuel: 1, cargo: 1, engine: 1 }) {
   grd.addColorStop(0, hi); grd.addColorStop(1, lo);
   g.fillStyle = grd; g.fillRect(4, 6, 24, 17);
   g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(4, 6, 24, 2);
-  // armor: rivets (2+), plate band (3+), gold trim (4+)
+  // armor: rivets (2+), plate band (3+), gold trim (4+), gold roof and corner plates (5)
   if (up.hull >= 2) { g.fillStyle = 'rgba(11,12,16,.55)'; for (const x of [6, 11]) g.fillRect(x, 19, 2, 2); }
   if (up.hull >= 3) { g.fillStyle = 'rgba(11,12,16,.35)'; g.fillRect(4, 16, 24, 2); }
   if (up.hull >= 4) { g.fillStyle = '#fcd34d'; g.fillRect(4, 22, 24, 1); g.fillRect(4, 6, 1, 17); }
+  if (up.hull >= 5) { g.fillStyle = '#fcd34d'; g.fillRect(4, 6, 24, 2); g.fillRect(26, 18, 2, 5); g.fillRect(5, 18, 2, 5); }
   // side fuel tank (2+), larger at 4+
   if (up.fuel >= 2) {
     const h = up.fuel >= 4 ? 12 : 8;

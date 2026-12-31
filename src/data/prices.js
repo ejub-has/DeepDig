@@ -10,6 +10,7 @@ export const PRICES = Object.freeze({
   // the base tops the tank up to this share of capacity for free.
   freeFuelShare: 0.25,
   refuelStep: 10,             // shop "+10" buttons
+  repaint: 1000,              // FR-VIS-02: change the pod's color after the game has started
 });
 
 export const HAZARDS = Object.freeze({
@@ -26,3 +27,9 @@ export const HAZARDS = Object.freeze({
   gasRadius: 1,               // FR-HAZ-07: 3x3 explosion
   lavaVeinMax: 3,             // FR-HAZ-08: veins of 1..3 tiles downward
 });
+
+/** Buried fuel canisters (FR-FUL-01, 04 section 17): share of the full tank, rolled per tile. */
+export const FUEL_CAN = Object.freeze({ minPct: 10, maxPct: 20 });
+
+/** Dig memory (FR-DIG-08): half-dug tiles remembered, oldest forgotten past this many. */
+export const DIG_MEMORY_MAX = 64;

@@ -13,6 +13,9 @@
 | `v0.8.0` | 2026-12-14 | Music rewritten as two mining anthems. Phone and tablet play: touch buttons, tappable items, auto-fit interface, landscape prompt, Add to Home Screen. 55 tests (G-35 to G-38). |
 | `v0.8.1` | 2026-12-14 | Fix: the hint card's Got it and Turn off hints buttons now respond to clicks and taps. 56 tests (G-39). |
 | `v0.8.2` | 2026-12-14 | Fix: the live site kept serving the old stylesheet, so the hint fix didn't show. Asset URLs now carry the release number. H closes a hint. 57 tests (G-40). |
+| `v0.9.0` | 2026-12-30 | Batch 3: half-dug blocks keep their progress; free single jump (Space); fossils by depth; light and darkness with sky light down openings, glowing lava and a flashlight (L); buried fuel canisters. 65 tests (G-41 to G-45). |
+| `v0.10.0` | 2026-12-30 | The lamp shines in a circle around the pod and has its own five-tier upgrade track; light edges are smooth. Ore Rush is a new fast major-key tune and Deep Shaft Anthem is slower and heavier. 70 tests (G-46 to G-49). |
+| `v0.11.0` | 2026-12-30 | Pick your pod's color before a new game, repaint for 1,000 in the shop. Music choice is Anthem, Ore Rush or Off. 74 tests (G-50 to G-52). |
 
 > [!NOTE]
 > M1 to M5 were built and verified together in one session, so they share the `v0.5-feature-complete` tag instead of having `v0.3` and `v0.4` tags of their own.

@@ -151,3 +151,6 @@ flowchart TD
 | 0.3 | 2026-12-14 | Expansion v1.1 from Ej's list: perks, quotas, relics, pod looks, biomes, heat, secrets, consumables, elevators, save v2 (`02` expansion section, `04` sections 11 to 16) |
 | 0.4 | 2026-12-14 | Batch 2 from Ej: side-dig fix for Wide Bit, first-visit layer banners with a HUD layer strip, interface size, two music themes, live HUD behind the shop (`02` batch 2 section) |
 | 0.5 | 2026-12-14 | Music restyled as mining anthems; touch controls and phone layout (FR-INP-04 raised to Should, D-08 resolved) |
+| 0.6 | 2026-12-30 | Batch 3 from Ej: dig memory, free jump, fossils by depth, light and darkness, fuel canisters (`02` batch 3, `04` sections 17 and 18) |
+| 0.7 | 2026-12-30 | Lamp circle and Lamp upgrade track, contrasting music themes (`02` FR-LGT-03/04, FR-AUD-05; `04` section 18) |
+| 0.8 | 2026-12-30 | Pod color and paid repaint (`02` FR-VIS-02, `04` section 19); music choice without Both (FR-AUD-05) |

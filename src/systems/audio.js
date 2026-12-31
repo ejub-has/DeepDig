@@ -9,6 +9,7 @@ const SFX = {
   hurt: { type: 'sawtooth', f0: 220, f1: 70, dur: 0.25, gain: 0.2, noise: 0.4 },
   alarm: { type: 'square', f0: 880, f1: 660, dur: 0.35, gain: 0.12, arp: [1, 0.75, 1, 0.75] },
   layer: { type: 'sine', f0: 330, f1: 495, dur: 0.6, gain: 0.15, arp: [1, 1.26, 1.5] },
+  jump: { type: 'square', f0: 260, f1: 520, dur: 0.12, gain: 0.08 },
   click: { type: 'sine', f0: 700, f1: 600, dur: 0.05, gain: 0.08 },
   deny: { type: 'square', f0: 160, f1: 120, dur: 0.15, gain: 0.1 },
   win: { type: 'triangle', f0: 523, f1: 1046, dur: 1.2, gain: 0.2, arp: [1, 1.25, 1.5, 2] },

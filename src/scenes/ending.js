@@ -1,7 +1,8 @@
 // Ending overlay (FR-PRG-02, D-05): summary, then keep exploring or start a new game.
 
-import { h, btn, ghost, Screen, confirmBox } from '../ui/dom.js';
+import { h, btn, ghost, Screen } from '../ui/dom.js';
 import { statsRows } from '../ui/panels.js';
+import { newGamePanel } from '../ui/paint.js';
 
 export class EndingScene extends Phaser.Scene {
   constructor() { super('Ending'); }
@@ -12,6 +13,11 @@ export class EndingScene extends Phaser.Scene {
     state.flags.endingReached = true;
     this.session.save();
     this.screen = new Screen(this);
+    this.summary();
+  }
+
+  summary() {
+    const { state } = this.session.run;
     const panel = h('div.card.panel', {},
       h('span.eyebrow', {}, 'Core Shard recovered'),
       h('div.title-logo', { style: 'font-size:28px' }, h('span.grad', {}, 'You reached the core')),
@@ -29,10 +35,13 @@ export class EndingScene extends Phaser.Scene {
     this.scene.resume('Game');
   }
 
-  async newGame() {
-    const yes = await confirmBox('Start a new game?', 'This replaces your saved game. It cannot be undone.', 'Start new game');
-    if (!yes) return;
-    this.session.newGame();
+  newGame() {
+    const back = () => this.summary();
+    this.screen.show(newGamePanel({ hasSave: true, onBack: back, onStart: (paint) => this.restart(paint) }), back);
+  }
+
+  restart(paint) {
+    this.session.newGame(paint);
     this.scene.stop('Hud');
     this.scene.stop('Game');
     this.scene.stop();

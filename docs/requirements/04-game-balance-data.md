@@ -134,7 +134,7 @@ Cost is the price to buy that tier. Tier 1 is the starting state.
 | 5 | 4.5 (11,000) | 190 (8,000) | 50 (9,000) | 450 (8,000) | 10.0 / 1.2 (12,000) |
 
 > [!NOTE]
-> Cost to buy every tier of every track: **about 66,450 coins**. A full completion is not expected to need all of it.
+> Cost to buy every tier of every track: **about 75,370 coins** (66,450 for the five tracks above plus 8,920 for the Lamp in section 18). A full completion is not expected to need all of it.
 
 ## 7. Prices and penalties
 
@@ -257,3 +257,40 @@ flowchart LR
 | Deep Rock | 4 | 1,500 |
 | Magma Belt | 5 | 3,000 |
 | The Core | 6 | 5,000 |
+
+## 17. Fuel canisters (batch 3)
+
+| Layer | Topsoil | Clay Bed | Stoneworks | Deep Rock | Magma Belt | The Core |
+|-------|---------|----------|------------|-----------|------------|----------|
+| Share of tiles (%) | 0.1 | 0.2 | 0.3 | 0.45 | 0.6 | 0.75 |
+
+Hardness 0.8, any drill. Refill: 10 to 20% of the full tank, rolled per tile.
+
+Fossil veins per layer, top to bottom: 1, 2, 3, 4, 5, 6 (4 to 6 tiles each).
+
+## 18. Light (batch 3)
+
+| Setting | Value |
+|---------|-------|
+| Sky light | 15, full strength straight down open columns, minus 1 per tile sideways |
+| Lava light | 11, minus 1 per open tile, minus 4 per rock tile |
+| Lamp | Circle; level at the pod by tier, times 1 minus (distance / reach)³; × 0.7 behind rock |
+| Lamp off | Level 8, 3 blocks |
+| Ambient floor | 0.5 at 0 m, 0.3 at 12 m, 0.16 at 50 m, 0.07 at 180 m, 0.03 at 400 m |
+| Jump | 7.2 m/s up, peak about 1.3 m |
+
+| Lamp tier | Reach (blocks) | Strength (level of 15) | Cost |
+|-----------|----------------|------------------------|------|
+| 1 | 5.5 | 12 | 0 |
+| 2 | 6.5 | 12.75 | 120 |
+| 3 | 8 | 13.5 | 500 |
+| 4 | 9.5 | 14.25 | 1,800 |
+| 5 | 11 | 15 | 6,500 |
+
+## 19. Pod color
+
+| Setting | Value |
+|---------|-------|
+| Colors | Purple (default), Blue, Green, Yellow, Orange, Red, Pink, White |
+| First choice, before a new game | Free |
+| Repaint in the shop | 1,000 |

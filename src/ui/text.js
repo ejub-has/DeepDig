@@ -14,6 +14,9 @@ export const NOTICES = {
   'perk-point': { text: 'Perk point earned: spend it in the shop or pause menu', tone: 'ok' },
   quota: { text: (d) => `Quota met: ${d.name} +${d.tier * 10}% value`, tone: 'ok' },
   chest: { text: (d) => `Treasure chest: +${d.coins} coins`, tone: 'ok' },
+  'fuel-found': { text: (d) => `Fuel canister: +${d.pct}% fuel`, tone: 'ok' },
+  'light-on': { text: 'Lamp on', tone: 'ok' },
+  'light-off': { text: 'Lamp off', tone: 'warn' },
   'double-ore': { text: (d) => `Lucky! Double ${d.name}`, tone: 'ok' },
   'item-used': { text: (d) => `${d.name} used`, tone: 'ok' },
   'none-left': { text: (d) => `No ${d.name} left: buy more at the shop`, tone: 'warn' },
@@ -25,14 +28,16 @@ export const NOTICES = {
 };
 
 export const HINTS = {
-  dig: { title: 'Dig for ore', text: 'Hold Down or S to drill below you, Left or Right to drill sideways. Up, W or Space thrusts upward and uses fuel.' },
+  dig: { title: 'Dig for ore', text: 'Hold Down or S to drill below you, Left or Right to drill sideways. Up or W thrusts upward and uses fuel; Space jumps for free.' },
   sell: { title: 'Sell your ore', text: 'Fly back to the base on the surface and press E in front of the shop to sell cargo.' },
   fuel: { title: 'Watch your fuel', text: 'Digging and thrusting burn fuel. Refuel at the shop. With an empty tank underground, hold R to be rescued for a fee.' },
 };
 
 export const CONTROLS = [
   ['Move and dig', 'Arrows or A / D, Down or S'],
-  ['Thrust up', 'Up, W or Space'],
+  ['Thrust up', 'Up or W'],
+  ['Jump (free)', 'Space'],
+  ['Lamp on/off', 'L'],
   ['Shop (at base)', 'E or Enter'],
   ['Pause', 'Esc or P'],
   ['Emergency rescue', 'Hold R (empty tank)'],

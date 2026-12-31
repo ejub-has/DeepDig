@@ -1,7 +1,8 @@
 // Title scene: New Game, Continue, Controls, Settings, Credits (FR-UI-02, FR-SAV-04/05).
 
-import { h, btn, ghost, Screen, confirmBox } from '../ui/dom.js';
+import { h, btn, ghost, Screen } from '../ui/dom.js';
 import { settingsPanel, controlsPanel, creditsPanel } from '../ui/panels.js';
+import { newGamePanel } from '../ui/paint.js';
 import { VIEW_W, VIEW_H } from '../config.js';
 
 export class TitleScene extends Phaser.Scene {
@@ -39,13 +40,13 @@ export class TitleScene extends Phaser.Scene {
     this.screen.show(panel);
   }
 
-  async newGame() {
-    if (this.probe.status === 'ok') {
-      const yes = await confirmBox('Start a new game?', 'This replaces your saved game. It cannot be undone.', 'Start new game');
-      if (!yes) { this.menu(); return; }
-    }
-    this.session.newGame();
-    this.startGame();
+  /** Pick a pod color first (FR-VIS-02); the old save is replaced only once the game starts. */
+  newGame() {
+    const back = () => this.menu();
+    this.screen.show(newGamePanel({
+      hasSave: this.probe.status === 'ok', onBack: back,
+      onStart: (paint) => { this.session.newGame(paint); this.startGame(); },
+    }), back);
   }
 
   continueGame() {

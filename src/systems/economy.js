@@ -3,6 +3,7 @@
 import { ORES, ORE_KEYS } from '../data/ores.js';
 import { UPGRADES, MAX_TIER } from '../data/upgrades.js';
 import { PRICES } from '../data/prices.js';
+import { isPaint } from '../data/paint.js';
 import { podStats, emptyCargo, spawnPosition } from './state.js';
 import { oreValueMul } from './progression.js';
 
@@ -100,6 +101,14 @@ export function buyUpgrade(state, track) {
   state.upgrades[track] += 1;
   const after = podStats(state.upgrades);
   if (track === 'hull') state.pod.hull += after.hullMax - before.hullMax;
+  return true;
+}
+
+/** FR-VIS-02: repaint the pod. @returns {boolean} bought */
+export function buyPaint(state, id) {
+  if (!isPaint(id) || id === state.paint || state.cash < PRICES.repaint) return false;
+  state.cash = wholeCash(state.cash - PRICES.repaint);
+  state.paint = id;
   return true;
 }
 

@@ -11,4 +11,5 @@ export const POD = Object.freeze({
   idleFuelPerSecond: 0,
   digAlignSpeed: 6,           // m/s, how fast the pod centers over a tile it digs down into
   rescueHoldSeconds: 3,       // FR-ECO-06
+  jumpSpeed: 7.2,             // m/s upward, free (FR-PLY-09): peak about 1.3 m clears one block, lands below fall damage
 });

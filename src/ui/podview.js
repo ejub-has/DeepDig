@@ -17,10 +17,10 @@ export class PodView {
     this.smokeT = 0;
   }
 
-  /** Texture for these upgrade tiers and tread frame, drawn on first use (FR-VIS-01). */
-  podTexture(up, frame) {
-    const key = `pod-${up.hull}${up.fuel}${up.cargo}${up.engine}-${frame}`;
-    if (!this.scene.textures.exists(key)) this.scene.textures.addCanvas(key, drawPod(frame, up));
+  /** Texture for this paint, these upgrade tiers and tread frame, drawn on first use (FR-VIS-01). */
+  podTexture(up, paint, frame) {
+    const key = `pod-${paint}-${up.hull}${up.fuel}${up.cargo}${up.engine}-${frame}`;
+    if (!this.scene.textures.exists(key)) this.scene.textures.addCanvas(key, drawPod(frame, up, paint));
     return key;
   }
 
@@ -41,7 +41,7 @@ export class PodView {
 
     if (rt.moving && rt.grounded) this.treadT += dt;
     const up = state.upgrades;
-    this.body.setTexture(this.podTexture(up, Math.floor(this.treadT * 12) % 2));
+    this.body.setTexture(this.podTexture(up, state.paint, Math.floor(this.treadT * 12) % 2));
     this.drill.setTexture(`drill-${up.drill}`);
     this.flame.setTexture(up.engine >= 4 ? 'flame-blue' : 'flame');
     // One dim pulse per hit: at most 2 per second even in lava (NFR-ACC-04).

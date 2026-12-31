@@ -25,7 +25,7 @@ test('same seed gives identical bytes, different seeds differ (FR-WLD-03)', () =
 });
 
 test('layer densities within 25% of configured over 10 seeds (FR-WLD-04)', () => {
-  const MIX = { copper: T.COPPER, iron: T.IRON, silver: T.SILVER, gold: T.GOLD, crystal: T.CRYSTAL, gas: T.GAS, lava: T.LAVA };
+  const MIX = { copper: T.COPPER, iron: T.IRON, silver: T.SILVER, gold: T.GOLD, crystal: T.CRYSTAL, gas: T.GAS, lava: T.LAVA, fuel: T.FUEL };
   const counts = LAYERS.map(() => ({ total: 0 }));
   for (let s = 1; s <= 10; s++) {
     const { world } = generateWorld(s * 7919);

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { newGameState } from '../src/systems/state.js';
 import { loadSettings, DEFAULT_SETTINGS } from '../src/systems/settings.js';
 import { STORAGE } from '../src/config.js';
-import { SONGS, SONG_ORDER } from '../src/data/songs.js';
-import { parseMelody, parseChord, noteToMidi, nextSong } from '../src/systems/music.js';
+import { SONGS } from '../src/data/songs.js';
+import { parseMelody, parseChord, noteToMidi } from '../src/systems/music.js';
 import { T } from '../src/data/tiles.js';
 import { POD } from '../src/data/pod.js';
 import { WORLD } from '../src/config.js';
@@ -43,11 +43,11 @@ test('settings validate interface size and music fields (FR-UI-11, FR-AUD-05)', 
   assert.deepEqual([loadSettings(store).uiScale, loadSettings(store).music, loadSettings(store).musicVolume], ['large', 'orerush', 0.3]);
   store.setItem(STORAGE.settings, JSON.stringify({ uiScale: 'huge', music: 'loud', musicVolume: 4 }));
   const bad = loadSettings(store);
-  assert.deepEqual([bad.uiScale, bad.music, bad.musicVolume], ['medium', 'both', 0.5]);
+  assert.deepEqual([bad.uiScale, bad.music, bad.musicVolume], ['medium', 'anthem', 0.5]);
 });
 
 test('every music bar adds up to 8 eighths and every chord parses (FR-AUD-05)', () => {
-  for (const key of SONG_ORDER) {
+  for (const key of Object.keys(SONGS)) {
     for (const [i, [chords, melody]] of SONGS[key].bars.entries()) {
       const total = parseMelody(melody).reduce((a, n) => a + n.len, 0);
       assert.equal(total, 8, `${key} bar ${i + 1}`);
@@ -55,7 +55,5 @@ test('every music bar adds up to 8 eighths and every chord parses (FR-AUD-05)', 
     }
   }
   assert.equal(noteToMidi('A4'), 69); assert.equal(noteToMidi('Bb4'), 70);
-  assert.equal(nextSong('both', 'anthem'), 'orerush'); assert.equal(nextSong('both', 'orerush'), 'anthem');
-  assert.equal(nextSong('anthem', 'anthem'), 'anthem');
   assert.equal(parseChord('Esus4').tones[1], 5); assert.equal(parseChord('A').root, 45);
 });
