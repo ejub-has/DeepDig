@@ -219,3 +219,15 @@ flowchart LR
 | FR-UI-11 | S | Settings shall offer an interface size of Small, Medium or Large that scales every overlay (HUD, menus, shop) and persists. | Size survives reload |
 | FR-AUD-05 | S | Background music: two original mining anthems (changed from town-style on 2026-12-14), synthesized live. Settings offer Both (alternating), either theme alone, or Off, plus a music volume. Master volume and mute also apply. Music does not change by layer (FR-AUD-03 stays unbuilt). | Choice and volume survive reload; Off stops it |
 | FR-UI-12 | S | The HUD (cash, fuel, hull, cargo) shall update while the shop or elevator menu is open. | HUD changes right after a purchase |
+
+### Batch 3 (v1.3, Ej's list of 2026-12-30)
+
+| ID | Pri | Requirement | Acceptance |
+|----|-----|-------------|------------|
+| FR-DIG-08 | S | Amends FR-DIG-01: a tile dug part way keeps its progress when the player lets go or moves away, shown by its crack, and finishes from there later. Up to 64 half-dug tiles are remembered and saved. | Release and resume: the tile finishes in the remaining time |
+| FR-PLY-09 | S | A free single jump (Space, or JUMP on touch) from the ground, about 1.3 m high, enough to hop onto a one-block step. No jumping again in the air; no fuel used. | Jump height and fuel unchanged |
+| FR-SCR-01a | S | Amends FR-SCR-01: fossil veins in every layer, fewest in Topsoil and more with depth (`04` section 15). | Fossil count rises with layer |
+| FR-LGT-01 | S | Underground gets darker with depth: an ambient floor from dim at the top to nearly black at the core. | Ambient falls with depth |
+| FR-LGT-02 | S | Light works like Minecraft's 0 to 15 levels: open sky lights straight down any opening at full strength and spreads into tunnels losing one level per tile, so wider and nearer openings light more. Lava is a light source that lights open space around it and a little of the rock. | Shaft, tunnel and lava tests |
+| FR-LGT-03 | S | The pod has a small always-on glow and a flashlight cone pointing where it faces (down while digging down, up while thrusting), stopped by rock. L, or LAMP on touch, turns the flashlight on and off. | Beam lights the tunnel, not behind a wall |
+| FR-FUL-01 | S | Buried fuel canisters: a new block that refills 10 to 20% of the tank when dug (rolled per tile), more common in deeper layers (`04` section 17). | Refill in range; rate rises with depth |

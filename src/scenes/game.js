@@ -13,6 +13,7 @@ import { layerIndexAt } from '../systems/worldgen.js';
 import { frameFor } from '../ui/art.js';
 import { PodView } from '../ui/podview.js';
 import { Effects } from '../ui/effects.js';
+import { Shade } from '../ui/shade.js';
 
 const DEBRIS = { [T.DIRT]: 0x6b4a2f, [T.STONE]: 0x6b7280, [T.HARDROCK]: 0x3a3d4a, [T.GAS]: 0xa3e635, [T.CORE]: 0xe0f2fe };
 const hex = (css) => parseInt(css.slice(1), 16);
@@ -30,11 +31,12 @@ export class GameScene extends Phaser.Scene {
     this.add.image(0, 0, 'sky').setOrigin(0);
     this.add.image(BASE.shopFrom * S, (WORLD.skyRows - 3) * S, 'base').setOrigin(0);
     this.buildTiles();
-    this.crack = this.add.image(0, 0, 'cracks', 0).setOrigin(0).setVisible(false).setDepth(2);
+    this.cracks = new Map();   // FR-DIG-08: a crack on every half-dug tile
     this.elevatorSprites = {};
     this.refreshElevators();
     this.pod = new PodView(this);
     this.fx = new Effects(this);
+    this.shade = new Shade(this, world);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD.cols * S, WORLD.rows * S);          // FR-PLY-08: never past the grid
@@ -90,6 +92,11 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('pause')) { this.openOverlay('Pause'); return; }
     if (input.consume('debug')) this.bus.emit('toggle-debug');
     if (input.consume('hint')) this.bus.emit('hint-close');
+    if (input.consume('light')) {
+      state.rt.flashlight = !state.rt.flashlight;
+      session.sound.play('click');
+      this.notice(state.rt.flashlight ? 'light-on' : 'light-off');
+    }
     const interact = input.consume('interact');
     if (interact && inShopZone(state.pod)) { this.openOverlay('Shop'); return; }
     if (interact && (stationHere(state) >= 0 || buildableLayer(state) >= 0)) { this.openOverlay('Elevator'); return; }
@@ -103,6 +110,7 @@ export class GameScene extends Phaser.Scene {
     this.pod.sync(state, stats, dt, this.fx);
     this.fx.update(dt);
     this.syncCrack();
+    this.shade.update(state);
     session.sound.setThrust(state.rt.thrusting);
     if (state.rt.digging) {
       this.digSoundT -= dt;
@@ -170,11 +178,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   syncCrack() {
+    const want = new Map(Object.entries(this.state.damage));
     const d = this.state.rt.dig;
-    this.crack.setVisible(!!d);
-    if (d) {
-      this.crack.setPosition(d.c * S, d.r * S);
-      this.crack.setFrame(Math.min(2, Math.floor((d.progress / d.time) * 3)));
+    if (d) want.set(`${d.c},${d.r}`, d.progress / d.time);
+    for (const [key, img] of this.cracks) if (!want.has(key)) { img.destroy(); this.cracks.delete(key); }
+    for (const [key, share] of want) {
+      let img = this.cracks.get(key);
+      if (!img) {
+        const [c, r] = key.split(',').map(Number);
+        img = this.add.image(c * S, r * S, 'cracks', 0).setOrigin(0).setDepth(2);
+        this.cracks.set(key, img);
+      }
+      img.setFrame(Math.min(2, Math.floor(share * 3)));
     }
   }
 
@@ -184,6 +199,7 @@ export class GameScene extends Phaser.Scene {
     switch (name) {
       case 'tile-changed': {
         this.layer.putTileAt(frameFor(this.world.get(d.c, d.r), d.r, d.c), d.c, d.r);
+        this.shade.invalidate();
         const ore = TILES[d.from]?.ore;
         const color = ore ? hex(ORES[ore].color) : DEBRIS[d.from] ?? 0x6b4a2f;
         this.fx.debris(d.c * S + S / 2, d.r * S + S / 2, color);
@@ -196,6 +212,8 @@ export class GameScene extends Phaser.Scene {
         this.bus.emit('cargo-changed', d);
         break;
       case 'chest-opened': sound.play('sell'); this.notice('chest', d); break;
+      case 'fuel-found': sound.play('buy'); this.notice('fuel-found', d); break;
+      case 'jump': sound.play('jump'); break;
       case 'relic-found': sound.play('win'); this.bus.emit('relic', d); this.session.save(); break;
       case 'perk-point': sound.play('layer'); this.notice('perk-point'); break;
       case 'quota': sound.play('sell'); this.notice('quota', d); break;

@@ -98,6 +98,10 @@
 | FR-INP-04 | Touch: move, dig, thrust, E, pause, item slot, landscape prompt | 👀 ✅ headless phone 844×390 · 📱 needs a real phone |
 | FR-AUD-05 | Two mining themes, choice, volume, Off | 🤖 ✅ song data · 👀 ✅ scheduler runs, Off stops it · 👂 needs a human listen |
 | FR-UI-12 | HUD live behind the shop | 👀 ✅ hull and cash changed after a repair |
+| FR-DIG-08 | Half-dug tile resumes; saved | 🤖 ✅ · 👀 ✅ crack stays |
+| FR-PLY-09 | Free single jump | 🤖 ✅ · 👀 ✅ keyboard and touch |
+| FR-LGT-01..03 | Darkness by depth, sky light down shafts, lava light, flashlight | 🤖 ✅ · 👀 ✅ headless screenshots |
+| FR-FUL-01 | Fuel canisters refill 10 to 20%, more deeper | 🤖 ✅ |
 | NFR-MNT-01 | Layout as in `05`, no file over about 300 lines | ✅ largest file 241 lines |
 | NFR-MNT-02 | Rules import nothing from the framework | ✅ `src/systems/` and `src/data/` never touch Phaser |
 | NFR-MNT-03 | Tunable numbers only in `src/data/` | ✅ |

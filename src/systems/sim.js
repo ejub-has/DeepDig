@@ -2,7 +2,7 @@
 // Runs at a fixed 240 Hz inside a capped frame time, so behavior matches at any frame rate.
 
 import { POD } from '../data/pod.js';
-import { HAZARDS } from '../data/prices.js';
+import { HAZARDS, DIG_MEMORY_MAX } from '../data/prices.js';
 import { LAYERS } from '../data/layers.js';
 import { WORLD, BASE, SIM_HZ, MAX_FRAME_DT, AUTOSAVE_SECONDS } from '../config.js';
 import { podStats } from './state.js';
@@ -51,9 +51,11 @@ function notice(state, emit, key, extra) {
  */
 export function advance(state, world, input, frameDt, emit) {
   state.rt.acc += Math.min(Math.max(frameDt, 0), MAX_FRAME_DT);
+  let inp = input;
   while (state.rt.acc >= STEP - 1e-9) {
     state.rt.acc -= STEP;
-    tick(state, world, input, STEP, emit);
+    tick(state, world, inp, STEP, emit);
+    if (inp.jump) inp = { ...inp, jump: false };   // a jump press counts once per frame
   }
 }
 
@@ -72,12 +74,18 @@ export function tick(state, world, input, h, emit) {
   if (handleRescue(state, input, h, emit)) return;
   const locked = handleDig(state, world, input, stats, md, h, emit);
 
+  // FR-PLY-09: one free jump from the ground; no second jump in the air.
+  if (input.jump && rt.grounded && !locked && !input.thrust) { pod.vy = -POD.jumpSpeed; emit('jump'); }
+
   const thrust = input.thrust && pod.fuel > 0 && !locked;
   if (thrust) pod.fuel = Math.max(0, pod.fuel - stats.thrustFuel * md.fuelMul * h);
   rt.thrusting = thrust;
   rt.digging = locked;
   rt.moving = input.dirX !== 0 && !locked;
   if (input.dirX !== 0) rt.facing = input.dirX;
+  if (input.down && input.dirX === 0) rt.aimY = 1;
+  else if (thrust) rt.aimY = -1;
+  else if (input.dirX !== 0) rt.aimY = 0;
 
   const { landedSpeed } = stepPhysics(pod, world, { dirX: input.dirX, thrust, locked }, stats, h);
   const fd = fallDamage(landedSpeed);
@@ -118,15 +126,20 @@ function applyHeat(state, md, h) {
 function handleDig(state, world, input, stats, md, h, emit) {
   const { pod, rt } = state;
   const target = digTarget(world, pod, input, rt.grounded);
-  if (!target) { rt.dig = null; return false; }
+  const stop = () => { rememberDig(state); rt.dig = null; return false; };
+  if (!target) return stop();
   const info = digInfo(world, target.c, target.r);
-  if (info.hardness == null) { rt.dig = null; return false; }
-  if (stats.drillTier < info.minTier) { rt.dig = null; notice(state, emit, 'drill-weak', { tier: info.minTier }); return false; }
-  if (pod.fuel <= 0) { rt.dig = null; return false; }
+  if (info.hardness == null) return stop();
+  if (stats.drillTier < info.minTier) { stop(); notice(state, emit, 'drill-weak', { tier: info.minTier }); return false; }
+  if (pod.fuel <= 0) return stop();
 
   const d = rt.dig;
   if (!d || d.c !== target.c || d.r !== target.r) {
-    rt.dig = { ...target, progress: 0, time: digSeconds(info, stats.drill) * md.digTimeMul };
+    rememberDig(state);
+    const time = digSeconds(info, stats.drill) * md.digTimeMul;
+    // FR-DIG-08: a tile dug part way before carries on from where it was left.
+    const done = state.damage[`${target.c},${target.r}`] ?? 0;
+    rt.dig = { ...target, progress: done * time, time };
     emit('dig-start', rt.dig);
   }
   const dig = rt.dig;
@@ -157,6 +170,17 @@ function handleDig(state, world, input, stats, md, h, emit) {
   }
   report(world, state, results, before, stats.cargoMax, md, emit);
   return false;
+}
+
+/** Keep the share of an unfinished dig so the tile doesn't start over (FR-DIG-08, G-41). */
+function rememberDig(state) {
+  const d = state.rt.dig;
+  if (!d || d.progress <= 0 || d.progress >= d.time) return;
+  const key = `${d.c},${d.r}`;
+  delete state.damage[key];                       // re-insert so the newest is last
+  state.damage[key] = Math.min(0.99, d.progress / d.time);
+  const keys = Object.keys(state.damage);
+  for (let i = 0; i < keys.length - DIG_MEMORY_MAX; i++) delete state.damage[keys[i]];
 }
 
 /** Depth record, layer notices, fuel warnings and the autosave timer. */

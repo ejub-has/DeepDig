@@ -8,7 +8,7 @@ import { mulberry32, hash2 } from './rng.js';
 import { growLavaVeins, placeRuins, placeFossils, placeRelics, LAVA_VEIN_MEAN } from './worldgen-extras.js';
 
 const MIX_TILE = { copper: T.COPPER, iron: T.IRON, silver: T.SILVER, gold: T.GOLD,
-  crystal: T.CRYSTAL, gas: T.GAS, lava: T.LAVA };
+  crystal: T.CRYSTAL, gas: T.GAS, lava: T.LAVA, fuel: T.FUEL };
 const MAIN_TILE = { dirt: T.DIRT, stone: T.STONE, hardrock: T.HARDROCK };
 
 /** Layer index (0-based) for a depth in meters, or -1 above ground. */
@@ -68,7 +68,7 @@ export function generateWorld(seed) {
 
   growLavaVeins(world, rnd);
   carveCaves(world, seed);
-  placeFossils(world, rnd);
+  placeFossils(world, mulberry32((seed ^ 0x0f055115) >>> 0));   // own stream: ruins and relics keep their places
   placeRuins(world, rnd);
   const relics = placeRelics(world, rnd);
   placeBase(world);

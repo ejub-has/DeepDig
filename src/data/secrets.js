@@ -1,8 +1,8 @@
 // Underground secrets (FR-SCR, requirements 04 section 15).
 
 export const SECRETS = Object.freeze({
-  fossilLayers: [0, 1, 2],     // layer indices with fossil veins
-  fossilVeinsPerLayer: 3,
+  // Fossil veins per layer, top to bottom: rare in Topsoil, common deep down (G-44).
+  fossilVeinsByLayer: [1, 2, 3, 4, 5, 6],
   fossilVeinMin: 4,
   fossilVeinMax: 6,
   ruinLayers: [1, 2, 3, 4],    // one ruin per listed layer

@@ -5,7 +5,7 @@ export const T = Object.freeze({
   AIR: 0, DIRT: 1, STONE: 2, HARDROCK: 3, BEDROCK: 4,
   COPPER: 5, IRON: 6, SILVER: 7, GOLD: 8, CRYSTAL: 9,
   CORE: 10, LAVA: 11, GAS: 12, BOULDER: 13,
-  RELIC: 14, CHEST: 15, BRICK: 16, FOSSIL: 17,
+  RELIC: 14, CHEST: 15, BRICK: 16, FOSSIL: 17, FUEL: 18,
 });
 
 /**
@@ -34,6 +34,8 @@ export const TILES = Object.freeze({
   15: { name: 'Chest', hardness: 0.8, minTier: 1, solid: true, chest: true },
   16: { name: 'Ruin brick', hardness: 1.0, minTier: 1, solid: true },
   17: { name: 'Fossil', hardness: 0.9, minTier: 1, solid: true, ore: 'fossil' },
+  // Batch 3 (04 section 17): a buried fuel canister refills 10 to 20% of the tank.
+  18: { name: 'Fuel canister', hardness: 0.8, minTier: 1, solid: true, fuel: true },
 });
 
 /** Plain rock that blasts, the Wide Bit and gas explosions may clear. */

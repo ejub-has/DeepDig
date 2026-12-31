@@ -4,9 +4,9 @@
 
 | | |
 |:--|:--|
-| **Status** | 🔄 v0.8.0: game complete plus expansions (perks, relics, gadgets, elevators, biomes, music, interface size), playable on phones. M6 release checks partly done |
+| **Status** | 🔄 v0.9.0: game complete plus expansions (perks, relics, gadgets, elevators, biomes, music, interface size, light and darkness, fuel canisters), playable on phones. M6 release checks partly done |
 | **Stack** | JavaScript modules, Phaser 4.3.0 (vendored), no build step |
-| **Tests** | `npm test`: 57 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
+| **Tests** | `npm test`: 65 automated checks on world generation, movement, digging, economy, hazards, progression, gadgets and saving |
 | **License** | MIT (`LICENSE`); assets in `CREDITS.md` |
 
 ## Play it
@@ -15,7 +15,7 @@
 
 ### On a phone or tablet
 
-Open the same address and turn the phone sideways. Touch buttons appear on their own: ◀ ▼ ▶ on the left to move and dig, ▲ to thrust, **E** for the shop or elevator, **II** to pause. Tap an item slot at the top to use it, and hold the rescue card when out of fuel. To get it full screen like an app, use **Add to Home Screen** (Safari share menu, or the Chrome menu). Touch controls can be forced on or off in Settings.
+Open the same address and turn the phone sideways. Touch buttons appear on their own: ◀ ▼ ▶ on the left to move and dig, ▲ to thrust, **JUMP** to jump, **LAMP** for the flashlight, **E** for the shop or elevator, **II** to pause. Tap an item slot at the top to use it, and hold the rescue card when out of fuel. To get it full screen like an app, use **Add to Home Screen** (Safari share menu, or the Chrome menu). Touch controls can be forced on or off in Settings.
 
 ## Run it locally
 
@@ -35,7 +35,9 @@ Useful URL options: `?seed=12345` for a fixed world, `?debug=1` for the debug ov
 |--------|------|
 | Move, dig sideways | <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> |
 | Dig down | <kbd>↓</kbd> or <kbd>S</kbd> |
-| Thrust up (uses fuel) | <kbd>↑</kbd>, <kbd>W</kbd> or <kbd>Space</kbd> |
+| Thrust up (uses fuel) | <kbd>↑</kbd> or <kbd>W</kbd> |
+| Jump (free, one at a time) | <kbd>Space</kbd> |
+| Flashlight on/off | <kbd>L</kbd> |
 | Open shop (at the base) or elevator | <kbd>E</kbd> or <kbd>Enter</kbd> |
 | Use Dynamite, Repair Kit, Fuel Can, Teleporter | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> |
 | Burst Drill (relic) | <kbd>F</kbd> |

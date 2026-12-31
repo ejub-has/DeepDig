@@ -53,6 +53,7 @@ export function newGameState(seed) {
     relics: {},
     items: emptyItems(),
     elevators: {},
+    damage: {},               // FR-DIG-08: "c,r" -> share of a tile already dug
     rt: newRuntime(),
   };
 }
@@ -65,6 +66,7 @@ export function emptyItems() {
 export function newRuntime() {
   return {
     grounded: false, facing: 1, dig: null, invuln: 0, rescueHold: 0,
+    flashlight: true, aimY: 0,   // FR-LGT-03: lamp on, pointing the way the pod faces (aimY 1 down, -1 up)
     lowFuelStage: 0, layer: -1, digging: false, thrusting: false, moving: false,
     noticeCooldown: {}, acc: 0, sinceAutosave: 0, lastDamage: 0, burstCd: 0, heat: 0,
   };

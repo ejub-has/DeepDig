@@ -257,3 +257,24 @@ flowchart LR
 | Deep Rock | 4 | 1,500 |
 | Magma Belt | 5 | 3,000 |
 | The Core | 6 | 5,000 |
+
+## 17. Fuel canisters (batch 3)
+
+| Layer | Topsoil | Clay Bed | Stoneworks | Deep Rock | Magma Belt | The Core |
+|-------|---------|----------|------------|-----------|------------|----------|
+| Share of tiles (%) | 0.1 | 0.2 | 0.3 | 0.45 | 0.6 | 0.75 |
+
+Hardness 0.8, any drill. Refill: 10 to 20% of the full tank, rolled per tile.
+
+Fossil veins per layer, top to bottom: 1, 2, 3, 4, 5, 6 (4 to 6 tiles each).
+
+## 18. Light (batch 3)
+
+| Setting | Value |
+|---------|-------|
+| Sky light | 15, full strength straight down open columns, minus 1 per tile sideways |
+| Lava light | 11, minus 1 per open tile, minus 4 per rock tile |
+| Pod glow | 6 |
+| Flashlight | 14 at the pod, minus 1.1 per tile, 9 tiles, 30° each side |
+| Ambient floor | 0.5 at 0 m, 0.3 at 12 m, 0.16 at 50 m, 0.07 at 180 m, 0.03 at 400 m |
+| Jump | 7.2 m/s up, peak about 1.3 m |

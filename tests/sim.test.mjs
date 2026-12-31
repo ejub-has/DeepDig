@@ -71,12 +71,14 @@ test('dirt takes 0.6 s at base drill and becomes air (FR-DIG-01, -03)', () => {
   assert.equal(w.get(20, S + 3), T.AIR);
 });
 
-test('releasing the key resets dig progress (FR-DIG-01)', () => {
+test('a half-dug tile keeps its progress after letting go (FR-DIG-08)', () => {
   const w = flatWorld(); const s = newGameState(1); standAt(s, 20, S);
   run(s, w, { ...NO_INPUT, down: true }, 0.4, 60);
   run(s, w, NO_INPUT, 0.1, 60);
-  run(s, w, { ...NO_INPUT, down: true }, 0.4, 60);
-  assert.equal(w.get(20, S), T.DIRT);
+  assert.ok(Math.abs(s.damage[`20,${S}`] - 0.4 / 0.6) < 0.05, `remembered ${s.damage[`20,${S}`]}`);
+  run(s, w, { ...NO_INPUT, down: true }, 0.25, 60);
+  assert.equal(w.get(20, S), T.AIR, 'finished in the remaining 0.2 s');
+  assert.equal(s.damage[`20,${S}`], undefined, 'forgotten once dug');
 });
 
 test('digging 10 dirt tiles costs 6 fuel within 5% (FR-DIG-04)', () => {

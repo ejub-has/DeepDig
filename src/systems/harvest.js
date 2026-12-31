@@ -5,10 +5,11 @@ import { T, TILES, PLAIN } from '../data/tiles.js';
 import { ORES } from '../data/ores.js';
 import { RELICS, RELIC_KEYS } from '../data/relics.js';
 import { SECRETS } from '../data/secrets.js';
-import { HAZARDS } from '../data/prices.js';
+import { HAZARDS, FUEL_CAN } from '../data/prices.js';
 import { WORLD } from '../config.js';
 import { layerIndexAt } from './worldgen.js';
-import { cargoCount } from './state.js';
+import { cargoCount, podStats } from './state.js';
+import { hash2 } from './rng.js';
 import { milestonesReached, quotaTier, doubleOreRoll } from './progression.js';
 import { applyDamage } from './hazards.js';
 import { digInfo } from './mining.js';
@@ -33,7 +34,8 @@ export function harvest(world, state, c, r, cargoMax, md) {
   const t = TILES[id];
   world.set(c, r, T.AIR);
   state.stats.blocksMined += 1;
-  const res = { c, r, tile: id, ore: null, got: 0, lost: false, gas: id === T.GAS, core: !!t.core, relic: null, coins: 0 };
+  const res = { c, r, tile: id, ore: null, got: 0, lost: false, gas: id === T.GAS, core: !!t.core, relic: null, coins: 0, fuel: 0 };
+  delete state.damage?.[`${c},${r}`];
   if (t.ore) {
     res.ore = t.ore;
     const want = doubleOreRoll(state, c, r, md.doubleChance) ? 2 : 1;
@@ -46,6 +48,15 @@ export function harvest(world, state, c, r, cargoMax, md) {
     res.coins = chestCoins(r);
     state.cash += res.coins;
     state.stats.cashEarned += res.coins;
+  }
+  if (t.fuel) {
+    // 10 to 20% of the tank, rolled from the tile position so a seed always gives the same (FR-FUL-01).
+    const { fuelMax } = podStats(state.upgrades);
+    const pct = FUEL_CAN.minPct + Math.floor(hash2(c, r, state.seed ^ 0x5eed) * (FUEL_CAN.maxPct - FUEL_CAN.minPct + 1));
+    const before = state.pod.fuel;
+    state.pod.fuel = Math.min(fuelMax, before + (fuelMax * pct) / 100);
+    res.fuel = state.pod.fuel - before;
+    res.fuelPct = pct;
   }
   if (t.relic) {
     res.relic = relicForRow(r);
@@ -93,6 +104,7 @@ export function report(world, state, results, blocksBefore, cargoMax, md, emit) 
     }
     if (res.lost) emit('notice', { key: 'cargo-full' });
     if (res.coins) emit('chest-opened', { coins: res.coins });
+    if (res.fuelPct) emit('fuel-found', { amount: res.fuel, pct: res.fuelPct });
     if (res.relic) emit('relic-found', { key: res.relic, name: RELICS[res.relic].name, desc: RELICS[res.relic].desc });
     if (res.core && !state.flags.coreRecovered) { state.flags.coreRecovered = true; emit('core-recovered'); }
     if (res.gas) {

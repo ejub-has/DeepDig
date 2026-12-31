@@ -1,5 +1,6 @@
 // Save and load (FR-SAV-01..05, NFR-SEC-04, NFR-REL-02/03). Storage data is untrusted:
 // every field is checked before it reaches the game, and storage failures never crash it.
+import { DIG_MEMORY_MAX } from '../data/prices.js';
 
 import { T } from '../data/tiles.js';
 import { ORE_KEYS } from '../data/ores.js';
@@ -102,6 +103,7 @@ export function serialize(state, world, generated) {
     relics: { ...state.relics },
     items: { ...state.items },
     elevators: structuredClone(state.elevators),
+    damage: { ...state.damage },
   };
 }
 
@@ -144,6 +146,13 @@ export function validateSave(s) {
   return null;
 }
 
+/** Half-dug tiles (FR-DIG-08, added in v0.9): keep only well-formed entries; older saves have none. */
+function cleanDamage(d) {
+  if (!isObj(d)) return {};
+  const ok = Object.entries(d).filter(([k, v]) => /^\d{1,3},\d{1,3}$/.test(k) && isNum(v, 0, 1) && v > 0 && v < 1);
+  return Object.fromEntries(ok.slice(-DIG_MEMORY_MAX));
+}
+
 /** Copy only known fields into a fresh state, so nothing unexpected rides along. */
 function toState(s) {
   const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
@@ -160,6 +169,7 @@ function toState(s) {
     relics: { ...s.relics },
     items: pick(s.items, ITEM_KEYS),
     elevators: Object.fromEntries(Object.entries(s.elevators).map(([k, v]) => [k, { x: v.x, y: v.y }])),
+    damage: cleanDamage(s.damage),
     rt: newRuntime(),
   };
 }

@@ -32,13 +32,15 @@ export const STORAGE = Object.freeze({
 export const KEYS = Object.freeze({
   left: ['ArrowLeft', 'KeyA'],
   right: ['ArrowRight', 'KeyD'],
-  up: ['ArrowUp', 'KeyW', 'Space'],
+  up: ['ArrowUp', 'KeyW'],
+  jump: ['Space'],                       // FR-PLY-09: free single jump (G-42)
   down: ['ArrowDown', 'KeyS'],
   interact: ['KeyE', 'Enter'],
   pause: ['Escape', 'KeyP'],
   rescue: ['KeyR'],
   debug: ['F3'],
-  hint: ['KeyH'],                        // close the hint card (G-40)
+  hint: ['KeyH'],
+  light: ['KeyL'],                       // FR-LGT-03: flashlight on/off                        // close the hint card (G-40)
   item1: ['Digit1', 'Numpad1'],          // FR-ITM-01: dynamite
   item2: ['Digit2', 'Numpad2'],          // repair kit
   item3: ['Digit3', 'Numpad3'],          // fuel can

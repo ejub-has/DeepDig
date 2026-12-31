@@ -3,17 +3,17 @@
 
 export const LAYERS = Object.freeze([
   { name: 'Topsoil', from: 0, to: 50, main: 'dirt',
-    mix: { copper: 6, iron: 1, silver: 0, gold: 0, crystal: 0, gas: 0, lava: 0 } },
+    mix: { copper: 6, iron: 1, silver: 0, gold: 0, crystal: 0, gas: 0, lava: 0, fuel: 0.1 } },
   { name: 'Clay Bed', from: 50, to: 110, main: 'dirt',
-    mix: { copper: 4, iron: 4, silver: 1.0, gold: 0, crystal: 0, gas: 0.3, lava: 0 } },
+    mix: { copper: 4, iron: 4, silver: 1.0, gold: 0, crystal: 0, gas: 0.3, lava: 0, fuel: 0.2 } },
   { name: 'Stoneworks', from: 110, to: 180, main: 'stone',
-    mix: { copper: 0, iron: 4, silver: 3, gold: 0.8, crystal: 0, gas: 0.5, lava: 0 } },
+    mix: { copper: 0, iron: 4, silver: 3, gold: 0.8, crystal: 0, gas: 0.5, lava: 0, fuel: 0.3 } },
   { name: 'Deep Rock', from: 180, to: 260, main: 'stone+hardrock',
-    mix: { copper: 0, iron: 0, silver: 3, gold: 2.5, crystal: 0.3, gas: 0.6, lava: 0.4 } },
+    mix: { copper: 0, iron: 0, silver: 3, gold: 2.5, crystal: 0.3, gas: 0.6, lava: 0.4, fuel: 0.45 } },
   { name: 'Magma Belt', from: 260, to: 340, main: 'hardrock',
-    mix: { copper: 0, iron: 0, silver: 0, gold: 3, crystal: 1.0, gas: 0.6, lava: 1.2 } },
+    mix: { copper: 0, iron: 0, silver: 0, gold: 3, crystal: 1.0, gas: 0.6, lava: 1.2, fuel: 0.6 } },
   { name: 'The Core', from: 340, to: 400, main: 'hardrock',
-    mix: { copper: 0, iron: 0, silver: 0, gold: 2.5, crystal: 2.0, gas: 0.6, lava: 2.0 } },
+    mix: { copper: 0, iron: 0, silver: 0, gold: 2.5, crystal: 2.0, gas: 0.6, lava: 2.0, fuel: 0.75 } },
 ]);
 
 /** World-generation knobs that are not per-layer. */

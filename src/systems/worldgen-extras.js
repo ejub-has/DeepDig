@@ -55,9 +55,9 @@ export function placeRuins(world, rnd) {
 
 /** Diagonal fossil lines in the upper layers. */
 export function placeFossils(world, rnd) {
-  for (const li of SECRETS.fossilLayers) {
+  for (const [li, veins] of SECRETS.fossilVeinsByLayer.entries()) {
     const [top, bottom] = layerRows(li, 2);
-    for (let v = 0; v < SECRETS.fossilVeinsPerLayer; v++) {
+    for (let v = 0; v < veins; v++) {
       let c = pick(rnd, 3, world.cols - 4);
       let r = pick(rnd, top, bottom);
       const dx = rnd() < 0.5 ? -1 : 1;

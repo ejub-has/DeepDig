@@ -10,7 +10,7 @@ import { layerIndexAt } from '../systems/worldgen.js';
 
 /** Frame indices in the tileset strip, assigned in order. */
 const NAMES = ['TUNNEL0', 'T1', 'T2', 'T3', 'T4', 'T5', 'DIRT', 'CLAY', 'STONE', 'STONE2', 'HARD', 'HARD5', 'HARD6',
-  'BEDROCK', 'PAD', 'LAVA', 'CORE', 'GRASS', 'RELIC', 'CHEST', 'BRICK', 'GAS0', 'G1', 'G2', 'ORE0'];
+  'BEDROCK', 'PAD', 'LAVA', 'CORE', 'GRASS', 'RELIC', 'CHEST', 'BRICK', 'GAS0', 'G1', 'G2', 'FUEL0', 'FU1', 'FU2', 'ORE0'];
 export const F = Object.fromEntries(NAMES.map((n, i) => [n, i]));
 const BASES = ['dirt', 'stone', 'hard'];
 const ORE_FRAMES = BASES.length * ORE_KEYS.length;
@@ -113,6 +113,7 @@ export function drawTileset() {
       marker(g, x + S / 2, S / 2, ORES[k].marker, ORES[k].color);
     });
     drawGas(g, at(F.GAS0 + bi), baseColors(b), 40 + bi);
+    drawFuelCan(g, at(F.FUEL0 + bi), baseColors(b), 50 + bi);
   });
   return cv;
 }
@@ -152,6 +153,17 @@ function drawGas(g, x, colors, seed) {
   for (const [cx, cy, r] of [[10, 12, 5], [22, 20, 4], [20, 8, 3]]) { g.beginPath(); g.arc(x + cx, cy, r, 0, Math.PI * 2); g.stroke(); }
 }
 
+/** A buried red jerry can with a yellow stripe and a drop: reads as "fuel" without color too. */
+function drawFuelCan(g, x, colors, seed) {
+  speckle(g, x, 0, colors, seed);
+  g.fillStyle = '#0b0c10'; g.fillRect(x + 8, 6, 16, 22); g.fillRect(x + 11, 3, 8, 5);
+  g.fillStyle = '#dc2626'; g.fillRect(x + 9, 7, 14, 20);
+  g.fillStyle = '#ef4444'; g.fillRect(x + 9, 7, 14, 4);
+  g.fillStyle = '#0b0c10'; g.fillRect(x + 12, 4, 6, 3);
+  g.fillStyle = '#fcd34d'; g.fillRect(x + 9, 15, 14, 3);
+  g.fillStyle = '#fef3c7'; g.beginPath(); g.moveTo(x + 16, 19); g.lineTo(x + 19, 24); g.lineTo(x + 13, 24); g.closePath(); g.fill();
+}
+
 function drawCore(g, x) {
   speckle(g, x, 0, PAL.hard, 7);
   const grd = g.createRadialGradient(x + 16, 16, 2, x + 16, 16, 16);
@@ -178,6 +190,7 @@ export function frameFor(id, row, col) {
     case T.LAVA: return F.LAVA;
     case T.CORE: return F.CORE;
     case T.GAS: return F.GAS0 + base;
+    case T.FUEL: return F.FUEL0 + base;
     case T.BOULDER: return F.HARD;
     default: {
       const oi = ORE_KEYS.indexOf(TILES[id]?.ore);
