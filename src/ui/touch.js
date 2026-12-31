@@ -55,6 +55,6 @@ export function touchPad(input) {
       pad('act', 'E', 'KeyE', 'Open shop or elevator'),
       pad('jump', 'JUMP', 'Space', 'Jump'),
       pad('up', '▲', 'ArrowUp', 'Thrust up')),
-    pad('lamp', 'LAMP', 'KeyL', 'Flashlight on or off'),
+    pad('lamp', 'LAMP', 'KeyL', 'Lamp on or off'),
     pad('pause', 'II', 'Escape', 'Pause'));
 }

@@ -5,6 +5,8 @@ import { WORLD, TILE_PX as S } from '../config.js';
 import { POD } from '../data/pod.js';
 import { T } from '../data/tiles.js';
 import { staticLight, podLight, brightness } from '../systems/lighting.js';
+import { podStats } from '../systems/state.js';
+import { LIGHT } from '../data/light.js';
 
 const MARGIN = 2;
 
@@ -17,7 +19,6 @@ export class Shade {
     this.w = Math.ceil(cam.width / S) + MARGIN * 2 + 1;
     this.h = Math.ceil(cam.height / S) + MARGIN * 2 + 1;
     this.tex = scene.textures.createCanvas('shade', this.w, this.h);
-    this.tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.ctx = this.tex.getContext();
     this.img = this.ctx.createImageData(this.w, this.h);
     this.sprite = scene.add.image(0, 0, 'shade').setOrigin(0).setScale(S).setDepth(50);
@@ -35,8 +36,7 @@ export class Shade {
     const c0 = Math.floor(view.x / S) - MARGIN, r0 = Math.floor(view.y / S) - MARGIN;
     const { pod, rt } = state;
     const center = { x: pod.x + POD.width / 2, y: pod.y + POD.height / 2 };
-    const aim = rt.aimY ? { x: 0, y: rt.aimY } : { x: rt.facing < 0 ? -1 : 1, y: 0 };
-    const dyn = podLight(world, center, aim, rt.flashlight !== false);
+    const dyn = podLight(world, center, rt.lampOn ? podStats(state.upgrades).lamp : LIGHT.podGlow);
     const data = this.img.data;
     for (let y = 0; y < this.h; y++) {
       const r = r0 + y;
@@ -54,6 +54,8 @@ export class Shade {
     }
     this.ctx.putImageData(this.img, 0, 0);
     this.tex.refresh();
+    // Uploading resets the filter to the game's hard-edged pixel art setting, so set it every time.
+    this.tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
     // Pixel centers sit on tile centers, so smooth filtering blends from one tile's middle to the next.
     this.sprite.setPosition(c0 * S, r0 * S);
   }

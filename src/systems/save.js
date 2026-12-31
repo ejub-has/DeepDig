@@ -188,6 +188,8 @@ export function parseSave(raw) {
       if (!isObj(next) || !(next.version > data.version)) break;   // malformed: let validation reject it
       data = next;
     }
+    // The Lamp track arrived in v0.10: saves from before it start at tier 1.
+    if (isObj(data) && isObj(data.upgrades)) data.upgrades = { lamp: 1, ...data.upgrades };
     const reason = validateSave(data);
     if (reason) return { status: 'invalid', reason };
     const { world: generated } = generateWorld(data.seed);

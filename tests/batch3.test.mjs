@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { newGameState, podStats } from '../src/systems/state.js';
 import { serialize, parseSave } from '../src/systems/save.js';
 import { generateWorld, layerIndexAt } from '../src/systems/worldgen.js';
-import { staticLight, podLight, brightness, ambientAt } from '../src/systems/lighting.js';
+import { staticLight, brightness, ambientAt } from '../src/systems/lighting.js';
 import { SECRETS } from '../src/data/secrets.js';
 import { T } from '../src/data/tiles.js';
 import { POD } from '../src/data/pod.js';
@@ -96,16 +96,7 @@ test('lava glows: a little through rock, further through open space (FR-LGT-02)'
   assert.ok(L[idx(25, S + 100)] >= 5, 'brighter along the open tunnel');
 });
 
-test('darkness deepens with depth; the flashlight stops at rock (FR-LGT-01/03)', () => {
+test('darkness deepens with depth (FR-LGT-01)', () => {
   assert.ok(ambientAt(0) > ambientAt(100) && ambientAt(100) > ambientAt(390));
   assert.equal(brightness(0, 2), 1, 'sky is always bright');
-  const w = flatWorld(T.STONE);
-  for (let c = 10; c < 30; c++) w.set(c, S + 50, T.AIR);           // tunnel
-  w.set(16, S + 50, T.STONE);                                        // a wall in it
-  const lit = podLight(w, { x: 12.5, y: S + 50.5 }, { x: 1, y: 0 }, true);
-  assert.ok((lit.get(idx(15, S + 50)) ?? 0) > 8, 'beam lights the tunnel ahead');
-  assert.ok((lit.get(idx(16, S + 50)) ?? 0) > 0, 'the wall it hits is lit');
-  assert.equal(lit.get(idx(18, S + 50)) ?? 0, 0, 'nothing behind the wall');
-  const off = podLight(w, { x: 12.5, y: S + 50.5 }, { x: 1, y: 0 }, false);
-  assert.ok((off.get(idx(15, S + 50)) ?? 0) < (lit.get(idx(15, S + 50)) ?? 0), 'off: only the small glow');
 });

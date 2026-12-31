@@ -93,9 +93,9 @@ export class GameScene extends Phaser.Scene {
     if (input.consume('debug')) this.bus.emit('toggle-debug');
     if (input.consume('hint')) this.bus.emit('hint-close');
     if (input.consume('light')) {
-      state.rt.flashlight = !state.rt.flashlight;
+      state.rt.lampOn = !state.rt.lampOn;
       session.sound.play('click');
-      this.notice(state.rt.flashlight ? 'light-on' : 'light-off');
+      this.notice(state.rt.lampOn ? 'light-on' : 'light-off');
     }
     const interact = input.consume('interact');
     if (interact && inShopZone(state.pod)) { this.openOverlay('Shop'); return; }

@@ -18,6 +18,7 @@ export function podStats(upgrades) {
     hullMax: t('hull').v,
     climbSpeed: t('engine').v,
     thrustFuel: t('engine').fuel,
+    lamp: { range: t('lamp').v, level: t('lamp').level },
   };
 }
 
@@ -66,7 +67,7 @@ export function emptyItems() {
 export function newRuntime() {
   return {
     grounded: false, facing: 1, dig: null, invuln: 0, rescueHold: 0,
-    flashlight: true, aimY: 0,   // FR-LGT-03: lamp on, pointing the way the pod faces (aimY 1 down, -1 up)
+    lampOn: true,   // FR-LGT-03
     lowFuelStage: 0, layer: -1, digging: false, thrusting: false, moving: false,
     noticeCooldown: {}, acc: 0, sinceAutosave: 0, lastDamage: 0, burstCd: 0, heat: 0,
   };

@@ -14,6 +14,10 @@ export const UPGRADES = Object.freeze({
   engine: { name: 'Engine', stat: 'Climb speed / thrust fuel',
     tiers: [{ v: 4.5, fuel: 2.0, cost: 0 }, { v: 5.5, fuel: 1.8, cost: 300 }, { v: 6.5, fuel: 1.6, cost: 1000 },
       { v: 8.0, fuel: 1.4, cost: 3500 }, { v: 10.0, fuel: 1.2, cost: 12000 }] },
+  // v = reach in blocks, level = strength at the pod on the 0 to 15 light scale (FR-LGT-04).
+  lamp: { name: 'Lamp', stat: 'Light reach / strength',
+    tiers: [{ v: 5.5, level: 12, cost: 0 }, { v: 6.5, level: 12.75, cost: 120 }, { v: 8, level: 13.5, cost: 500 },
+      { v: 9.5, level: 14.25, cost: 1800 }, { v: 11, level: 15, cost: 6500 }] },
 });
 
 export const TRACKS = Object.keys(UPGRADES);

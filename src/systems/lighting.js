@@ -4,7 +4,8 @@
 //    and around corners into tunnels, losing one level per tile. A wide opening lights more.
 //  - Lava is a light source. It spreads through open space the same way and a little way through rock.
 //  - Solid tiles take light on their faces: one level below their brightest open neighbor.
-//  - The pod carries a small glow and a flashlight cone that stops at the first solid tile.
+//  - The pod's lamp lights a circle around it. Rock in the way dims the light but doesn't stop it,
+//    so the circle stays round even in a one-block tunnel.
 // A depth-based ambient floor keeps the top layers dim rather than pitch black.
 
 import { LIGHT } from '../data/light.js';
@@ -94,38 +95,22 @@ function clearLine(world, x0, y0, tc, tr) {
 }
 
 /**
- * Light the pod adds this frame: a small glow plus the flashlight cone (FR-LGT-03).
+ * Light the pod adds this frame: a circle around it (FR-LGT-03). Levels are fractions, not whole
+ * steps, so the circle glides with the pod instead of jumping from tile to tile.
  * @param {{x:number, y:number}} center pod center in tiles
- * @param {{x:number, y:number}} aim unit vector the flashlight points along
- * @param {boolean} flashlight
+ * @param {{range:number, level:number}} lamp reach in tiles and level at the pod
  * @returns {Map<number, number>} tile index -> level
  */
-export function podLight(world, center, aim, flashlight) {
-  const { cols } = world;
+export function podLight(world, center, { range, level }) {
+  const { cols, rows } = world;
   const out = new Map();
-  const put = (c, r, lv) => {
-    if (lv <= 0 || c < 0 || r < 0 || c >= cols || r >= world.rows) return;
-    const i = r * cols + c;
-    if (lv > (out.get(i) ?? 0)) out.set(i, lv);
-  };
-  // Glow: a small diamond through open space, with face light on the rock around it.
-  const pc = Math.floor(center.x), pr = Math.floor(center.y);
-  const R = LIGHT.podGlow;
-  for (let dr = -R; dr <= R; dr++) for (let dc = -R; dc <= R; dc++) {
-    const d = Math.abs(dc) + Math.abs(dr);
-    if (d <= R && clearLine(world, center.x, center.y, pc + dc, pr + dr)) put(pc + dc, pr + dr, R - d + 1);
-  }
-  if (!flashlight) return out;
-  const f = LIGHT.flashlight;
-  const cosMax = Math.cos((f.halfAngleDeg * Math.PI) / 180);
-  for (let dr = -f.range; dr <= f.range; dr++) for (let dc = -f.range; dc <= f.range; dc++) {
-    const c = pc + dc, r = pr + dr;
-    const vx = c + 0.5 - center.x, vy = r + 0.5 - center.y;
-    const dist = Math.hypot(vx, vy);
-    if (dist > f.range || dist < 0.5) continue;
-    if ((vx * aim.x + vy * aim.y) / dist < cosMax) continue;
-    if (!clearLine(world, center.x, center.y, c, r)) continue;
-    put(c, r, Math.round(f.level - dist * f.falloff));
+  const c0 = Math.max(0, Math.floor(center.x - range)), c1 = Math.min(cols - 1, Math.floor(center.x + range));
+  const r0 = Math.max(0, Math.floor(center.y - range)), r1 = Math.min(rows - 1, Math.floor(center.y + range));
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const dist = Math.hypot(c + 0.5 - center.x, r + 0.5 - center.y);
+    if (dist >= range) continue;
+    const lv = level * (1 - (dist / range) ** 3);
+    out.set(r * cols + c, clearLine(world, center.x, center.y, c, r) ? lv : lv * LIGHT.lampBehindRock);
   }
   return out;
 }

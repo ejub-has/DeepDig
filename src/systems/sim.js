@@ -83,9 +83,6 @@ export function tick(state, world, input, h, emit) {
   rt.digging = locked;
   rt.moving = input.dirX !== 0 && !locked;
   if (input.dirX !== 0) rt.facing = input.dirX;
-  if (input.down && input.dirX === 0) rt.aimY = 1;
-  else if (thrust) rt.aimY = -1;
-  else if (input.dirX !== 0) rt.aimY = 0;
 
   const { landedSpeed } = stepPhysics(pod, world, { dirX: input.dirX, thrust, locked }, stats, h);
   const fd = fallDamage(landedSpeed);
